@@ -1057,7 +1057,10 @@ def run(*, native_context=None, native_binding=None, native_client_factory=None,
                     log_graph_failure(error)
             reason = failure_reason(error)
             safe_stage = failure_stage(stage)
-            print("Stopped; reason:", reason, "stage:", safe_stage)
+            # The server only accepts the fixed vocabulary; the class name stays
+            # local so a sanitized "unknown" is still diagnosable.
+            print("Stopped; reason:", reason, "stage:", safe_stage,
+                  "error:", type(error).__name__)
             # An ambiguous completion is left running for readback, never re-submitted.
             if not completion_started:
                 try:
