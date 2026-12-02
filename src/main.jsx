@@ -10,6 +10,7 @@ const LifecycleSettings = lazy(() => import('./LifecycleSettings.jsx'));
 import "./style.css";
 import {frameStyle,photoFrame} from "../worker/framing.mjs";
 import {aspects,feedbackCategories} from "../worker/vocabulary.mjs";
+import { OUTAGE_MESSAGE, currentDraft, showOutage } from './view-state.mjs';
 const demoDraft = {
   id: "demo-coast",
   title: "海边的慢时光",
@@ -82,9 +83,10 @@ function App() {
         );
       }
       setLoadFailed(false);
+      setMessage((prev) => (prev === OUTAGE_MESSAGE ? "" : prev));
     } catch {
       setLoadFailed(true);
-      setMessage("暂时无法连接网站服务。");
+      setMessage(OUTAGE_MESSAGE);
     } finally {
       setSessionLoaded(true);
     }
@@ -144,7 +146,8 @@ function App() {
     }
   };
   const filtered = drafts.filter((d) => inView(d, view)),
-    current = filtered.find((d) => d.id === selected) ?? filtered[0];
+    current = currentDraft(filtered, selected),
+    outage = showOutage({ loadFailed, demo, drafts, view });
   return (
     <>
       <header>
@@ -228,18 +231,18 @@ function App() {
           {session.publishingIssue.failure && <p>{t('Publication failure details',{time:new Date(session.publishingIssue.failure.at).toLocaleString(),stage:session.publishingIssue.failure.stage,code:session.publishingIssue.failure.code??session.publishingIssue.failure.httpStatus??'-'})}</p>}
           <button onClick={()=>{setView('queue');setSelected(session.publishingIssue.draftId);}}>{t('Publishing Queue')}</button>
         </div>}
-        {message && !(loadFailed && !demo && !drafts.length && view !== "settings") && (
+        {message && !outage && (
           <div className="notice" role="status">
             {t(message)}
             <button aria-label={t("关闭提示")} onClick={() => setMessage("")}>{t("关闭")}</button>
           </div>
         )}
-        {location.pathname !== "/" ? (
+        {window.location.pathname !== "/" ? (
           <section className="empty">
             <h1>{t("没有这个页面")}</h1>
             <a className="button secondary" href="/">{t("返回首页")}</a>
           </section>
-        ) : loadFailed && !demo && !drafts.length && view !== "settings" ? (
+        ) : outage ? (
           <section className="empty" role="alert">
             <h1>{t("暂时无法连接网站服务。")}</h1>
             <p>{t("草稿没有改变，也没有发布任何内容。")}</p>
