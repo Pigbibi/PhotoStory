@@ -10,7 +10,7 @@ const LifecycleSettings = lazy(() => import('./LifecycleSettings.jsx'));
 import "./style.css";
 import {frameStyle,photoFrame} from "../worker/framing.mjs";
 import {aspects,feedbackCategories} from "../worker/vocabulary.mjs";
-import { OUTAGE_MESSAGE, currentDraft, showOutage } from './view-state.mjs';
+import { OUTAGE_MESSAGE, currentDraft, showExport, showOutage } from './view-state.mjs';
 const demoDraft = {
   id: "demo-coast",
   title: "海边的慢时光",
@@ -637,7 +637,7 @@ function Editor({ draft, relatedDrafts=[], demo, busy, update, onPublication, pu
             )}
           </div>
         </div>
-        {draft.status==='approved' && <>
+        {showExport(draft) && <>
           <button className="button secondary" disabled={demo||busy||dirty||exporting} onClick={download}>{exporting?t('正在生成…')+' '+exportProgress:t('下载成品 ZIP')}</button>
           <p className="muted">{t('从已批准原图生成统一 1080px 宽 JPEG，不保留 GPS；同时附上文案。')}</p>
         </>}
