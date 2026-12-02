@@ -244,7 +244,7 @@ function App() {
           </section>
         ) : outage ? (
           <section className="empty" role="alert">
-            <h1>{t("暂时无法连接网站服务。")}</h1>
+            <h1>{t(OUTAGE_MESSAGE)}</h1>
             <p>{t("草稿没有改变，也没有发布任何内容。")}</p>
             <button type="button" className="button secondary" onClick={load}>{t("重试")}</button>
           </section>
