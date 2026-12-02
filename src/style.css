@@ -175,8 +175,9 @@ header {
   top: 0;
   z-index: 30;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
+  gap: 4px 14px;
   padding: 10px 24px;
   background: var(--header-bg);
   backdrop-filter: blur(12px);
@@ -208,6 +209,7 @@ header {
 
 nav {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 4px;
 }
@@ -248,7 +250,7 @@ nav button.active {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-left: auto;
+  margin-inline-start: auto;
   flex-shrink: 0;
 }
 
@@ -273,7 +275,9 @@ select.theme-switch:hover {
   color: var(--ink);
 }
 
+/* A wrapped account button stays at the end of its row. */
 .identity {
+  margin-inline-start: auto;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -702,6 +706,15 @@ button.danger:hover:not(:disabled) {
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 5px;
+}
+
+.adjust summary::before {
+  content: "+";
+  font-weight: 700;
+}
+
+.adjust[open] summary::before {
+  content: "−";
 }
 
 .framing {

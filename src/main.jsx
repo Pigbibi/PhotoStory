@@ -423,7 +423,7 @@ function Stamp({ src }) {
         <text x="62" y="64">PhotoStory</text>
         <path d="M120 34q12-9 24 0t24 0 24 0 24 0M120 54q12-9 24 0t24 0 24 0 24 0M120 74q12-9 24 0t24 0 24 0 24 0" />
       </svg>
-      <span className="stamp"><img src={src} alt="" /></span>
+      <span className="stamp"><img key={src} src={src} alt="" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} /></span>
     </div>
   );
 }
@@ -511,7 +511,7 @@ function Editor({ draft, relatedDrafts=[], demo, busy, update, onPublication, pu
         </div>}
         <details className="adjust">
         <summary>{t("整组构图")}</summary>
-        <fieldset className="framing" disabled={draft.status==='trash'||busy}>
+        <fieldset className="framing" aria-label={t("整组构图")} disabled={draft.status==='trash'||busy}>
           <div className="date-fields">
             <label>{t("统一尺寸")}<select value={form.aspect||'4:5'} onChange={e=>set('aspect',e.target.value)}>
               {aspects.map(value=><option key={value} value={value}>{t(ASPECT_LABELS[value]||value)}</option>)}
