@@ -33,8 +33,11 @@ prepared JPEGs through unpredictable delivery URLs for a short, state-checked
 window (one hour); anyone holding such a URL can read it until expiry.
 
 Never share these URLs or enable a public R2 bucket. Approved originals can be
-exported through an authenticated, same-origin, version-checked POST route. All
-responses use no-store and private routes do not accept third-party origins.
+exported through an authenticated, same-origin, version-checked POST route.
+
+Signed-in review previews may stay in the private cache of the owner's browser
+for one day. Anyone who can use that browser profile could read them there. All
+other responses use no-store, and private routes do not accept third-party origins.
 Do not enable analytics or request-body logging for private payloads.
 
 AI safety classification is fallible. The prompt conservatively excludes private

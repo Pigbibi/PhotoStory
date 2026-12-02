@@ -70,7 +70,7 @@ test('R2 previews require owner login and delivery still requires an active unex
  await DB.prepare("INSERT INTO photos VALUES('p',X'','image/jpeg')").bind().run();
  assert.equal((await worker.fetch(new Request('https://example.test/api/photos/p'),env)).status,401);
  const r=await worker.fetch(new Request('https://example.test/api/photos/p',{headers:{Cookie:'__Host-photostory=session'}}),env);
- assert.equal(r.status,200);assert.equal(r.headers.get('Cache-Control'),'no-store');assert.deepEqual([...new Uint8Array(await r.arrayBuffer())],[1,2,3]);
+ assert.equal(r.status,200);assert.equal(r.headers.get('Cache-Control'),'private, max-age=86400');assert.equal(r.headers.get('Vary'),'Cookie');assert.deepEqual([...new Uint8Array(await r.arrayBuffer())],[1,2,3]);
  await storeImage(env,'publication:pub:p',new Uint8Array([4,5]));
  await DB.prepare("INSERT INTO publications VALUES('d','pub',1,'prepared','{}',0,?)").bind(Date.now()+3600000).run();
  await DB.prepare("INSERT INTO publication_images VALUES('pub','p',X'','digest')").bind().run();

@@ -20,9 +20,12 @@ import {resumeScreen, screenWakePattern, taskIdPattern} from './screen-resume.mj
 const BODY_LIMIT={small:4096,history:128000,automatic:2600000,batch:12*1024*1024};
 const PREFIX={publish:'/api/publish/',photos:'/api/photos/',drafts:'/api/drafts/',export:'/api/export/',jobs:'/api/jobs/',delivery:'/delivery/'};
 
+// Only signed-in review previews may stay in the owner's own browser, never in a shared cache.
+const PREVIEW_CACHE = "private, max-age=86400";
+
 function secure(r) {
   const h = new Headers(r.headers);
-  h.set("Cache-Control", "no-store");
+  if (r.status !== 200 || h.get("Cache-Control") !== PREVIEW_CACHE) h.set("Cache-Control", "no-store");
   h.set("X-Content-Type-Options", "nosniff");
   h.set("Referrer-Policy", "no-referrer");
   h.set("X-Frame-Options", "DENY");
@@ -479,9 +482,12 @@ async function route(r, e) {
       const row = await e.DB.prepare("SELECT data,mime FROM photos WHERE id=?")
         .bind(id)
         .first();
-      return row
-        ? readImage(e,'preview:'+id,row.data)
-        : failure("not_found", 404);
+      if (!row) return failure("not_found", 404);
+      const image = await readImage(e,'preview:'+id,row.data);
+      image.headers.set("Cache-Control", PREVIEW_CACHE);
+      // A different or missing session must ask the Worker again.
+      image.headers.set("Vary", "Cookie");
+      return image;
     }
     if (p.startsWith(PREFIX.drafts) && r.method === "PATCH") {
       const id = p.slice(PREFIX.drafts.length);
