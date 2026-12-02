@@ -68,7 +68,8 @@ test('R2 previews require owner login and delivery still requires an active unex
  const {env,DB}=await fixture(t);
  await storeImage(env,'preview:p',new Uint8Array([1,2,3]));
  await DB.prepare("INSERT INTO photos VALUES('p',X'','image/jpeg')").bind().run();
- assert.equal((await worker.fetch(new Request('https://example.test/api/photos/p'),env)).status,401);
+ const anonymous=await worker.fetch(new Request('https://example.test/api/photos/p'),env);
+ assert.equal(anonymous.status,401);assert.equal(anonymous.headers.get('Cache-Control'),'no-store');
  const r=await worker.fetch(new Request('https://example.test/api/photos/p',{headers:{Cookie:'__Host-photostory=session'}}),env);
  assert.equal(r.status,200);assert.equal(r.headers.get('Cache-Control'),'private, max-age=86400');assert.equal(r.headers.get('Vary'),'Cookie');assert.deepEqual([...new Uint8Array(await r.arrayBuffer())],[1,2,3]);
  await storeImage(env,'publication:pub:p',new Uint8Array([4,5]));
@@ -77,6 +78,10 @@ test('R2 previews require owner login and delivery still requires an active unex
  assert.equal((await pub.media(env,'pub','p')).status,404);
  await DB.prepare("UPDATE publications SET status='publishing' WHERE id='pub'").bind().run();
  assert.deepEqual([...new Uint8Array(await (await pub.media(env,'pub','p')).arrayBuffer())],[4,5]);
+ const missing=await worker.fetch(new Request('https://example.test/api/photos/none',{headers:{Cookie:'__Host-photostory=session'}}),env);
+ assert.equal(missing.status,404);assert.equal(missing.headers.get('Cache-Control'),'no-store');
+ const delivered=await worker.fetch(new Request('https://example.test/delivery/pub/p'),env);
+ assert.equal(delivered.status,200);assert.equal(delivered.headers.get('Cache-Control'),'no-store');
  await DB.prepare("UPDATE publications SET expires=0 WHERE id='pub'").bind().run();
  assert.equal((await pub.media(env,'pub','p')).status,404);
 });
