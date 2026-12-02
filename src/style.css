@@ -1474,13 +1474,18 @@ footer {
     justify-content: flex-start;
   }
   .header-controls {
+    order: 2;
+    width: 100%;
+    margin-left: 0;
+  }
+  .identity {
     margin-left: auto;
-    flex-wrap: wrap;
-    justify-content: flex-end;
   }
   select.language-switch,
   select.theme-switch {
-    max-width: 104px;
+    flex: 1 1 0;
+    max-width: none;
+    min-height: 40px;
   }
   main {
     padding: 14px 14px 36px;
