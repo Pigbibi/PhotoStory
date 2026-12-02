@@ -309,5 +309,9 @@
   "界面主题": "Design",
   "跟随系统": "System",
   "浅色": "Hell",
-  "深色": "Dunkel"
+  "深色": "Dunkel",
+  "重试": "Erneut versuchen",
+  "没有这个页面": "Seite nicht gefunden",
+  "返回首页": "Zur Startseite",
+  "草稿没有改变，也没有发布任何内容。": "Deine Entwürfe sind unverändert und nichts wurde veröffentlicht."
 }

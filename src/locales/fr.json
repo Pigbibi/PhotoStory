@@ -309,5 +309,9 @@
   "界面主题": "Thème",
   "跟随系统": "Système",
   "浅色": "Clair",
-  "深色": "Sombre"
+  "深色": "Sombre",
+  "重试": "Réessayer",
+  "没有这个页面": "Page introuvable",
+  "返回首页": "Retour à l’accueil",
+  "草稿没有改变，也没有发布任何内容。": "Vos brouillons sont inchangés et rien n’a été publié."
 }
