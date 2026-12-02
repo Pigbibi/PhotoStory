@@ -19,7 +19,8 @@
   --approve: #f2f2f4;
   --approve-hover: #ffffff;
   --approve-soft: rgba(242, 242, 244, 0.12);
-  --approve-ink: #0a0a0c;
+  --approve-ink: #f2f2f4;
+  --approve-btn-ink: #0a0a0c;
   --approve-border: rgba(242, 242, 244, 0.28);
   --warn-bg: #1e1a12;
   --warn-border: rgba(214, 179, 106, 0.36);
@@ -58,7 +59,8 @@
     --approve: #111114;
     --approve-hover: #28282e;
     --approve-soft: rgba(17, 17, 20, 0.08);
-    --approve-ink: #ffffff;
+    --approve-ink: #111114;
+    --approve-btn-ink: #ffffff;
     --approve-border: rgba(17, 17, 20, 0.22);
     --warn-bg: #f7f3e8;
     --warn-border: rgba(140, 108, 28, 0.32);
@@ -94,7 +96,8 @@ html[data-theme="light"] {
   --approve: #111114;
   --approve-hover: #28282e;
   --approve-soft: rgba(17, 17, 20, 0.08);
-  --approve-ink: #ffffff;
+  --approve-ink: #111114;
+  --approve-btn-ink: #ffffff;
   --approve-border: rgba(17, 17, 20, 0.22);
   --warn-bg: #f7f3e8;
   --warn-border: rgba(140, 108, 28, 0.32);
@@ -420,13 +423,13 @@ button.primary:hover:not(:disabled) {
 .button.primary.approve:visited {
   background: var(--approve);
   border-color: var(--approve);
-  color: var(--approve-ink);
+  color: var(--approve-btn-ink);
 }
 
 .button.primary.approve:hover:not(:disabled) {
   background: var(--approve-hover);
   border-color: var(--approve-hover);
-  color: var(--approve-ink);
+  color: var(--approve-btn-ink);
 }
 
 .button.primary.approve:disabled {
