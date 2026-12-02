@@ -223,6 +223,7 @@ function App() {
           <section className="intro">
             <h1>
               {t(viewOf(view)?.label || "")}
+              {viewOf(view)?.status && filtered.length > 0 && <span className="contact-count">{filtered.length}</span>}
             </h1>
           </section>
         )}
@@ -306,8 +307,33 @@ function App() {
             </section>
           )}
           <div className="workspace">
+            {current ? (
+              <Editor
+                key={current.id + ":" + current.version}
+                draft={current}
+                relatedDrafts={drafts}
+                demo={demo}
+                busy={busy}
+                update={update}
+                onPublication={p=>setDrafts(ds=>ds.map(d=>d.id===current.id?{...d,publication:p}:d))}
+                publishingEnabled={session?.publishingEnabled}
+                publishingSchedule={session?.publishingSchedule}
+                onPublishingSettings={()=>setView('settings')}
+              />
+            ) : (
+              <div className="empty">
+                <h2>
+                  {t(viewOf(view)?.emptyTitle || "")}
+                </h2>
+                <p>{t(viewOf(view)?.emptyBody || "")}</p>
+                {view!=='trash' && <button
+                  className="button secondary"
+                  onClick={() => setView("settings")}
+                >{t("打开连接设置")}</button>}
+              </div>
+            )}
             <aside>
-              <h2>{t("主题草稿")}<span className="contact-count">{filtered.length}</span></h2>
+              <h2>{t("主题草稿")}</h2>
               {filtered.map((d) => {
                 const hasFlag = d.strictReviewEvidence?.screens?.some((s) => Array.isArray(s?.flags) && s.flags.length > 0);
                 return (
@@ -347,31 +373,6 @@ function App() {
                 >{t("管理照片来源")}</button>
               )}
             </aside>
-            {current ? (
-              <Editor
-                key={current.id + ":" + current.version}
-                draft={current}
-                relatedDrafts={drafts}
-                demo={demo}
-                busy={busy}
-                update={update}
-                onPublication={p=>setDrafts(ds=>ds.map(d=>d.id===current.id?{...d,publication:p}:d))}
-                publishingEnabled={session?.publishingEnabled}
-                publishingSchedule={session?.publishingSchedule}
-                onPublishingSettings={()=>setView('settings')}
-              />
-            ) : (
-              <div className="empty">
-                <h2>
-                  {t(viewOf(view)?.emptyTitle || "")}
-                </h2>
-                <p>{t(viewOf(view)?.emptyBody || "")}</p>
-                {view!=='trash' && <button
-                  className="button secondary"
-                  onClick={() => setView("settings")}
-                >{t("打开连接设置")}</button>}
-              </div>
-            )}
           </div>
           </>
         )}
@@ -412,6 +413,20 @@ const ASPECT_LABELS={'4:5':'4:5 竖版','1:1':'1:1 方形','3:2':'3:2 横版'};
 // Labels are UI copy; the codes themselves come from the shared vocabulary so a
 // new aspect or feedback category cannot silently render as blank.
 const feedbackLabelsFor=()=>Object.fromEntries(feedbackCategories.map(code=>[code,feedbackLabels[code]]));
+/** Postage and postmark. The mark is dashed until the draft is approved; the status text is elsewhere. */
+function Stamp({ src }) {
+  return (
+    <div className="postage" aria-hidden="true">
+      <svg className="postmark" viewBox="0 0 220 120">
+        <circle cx="62" cy="60" r="54" />
+        <circle cx="62" cy="60" r="38" />
+        <text x="62" y="64">PhotoStory</text>
+        <path d="M120 34q12-9 24 0t24 0 24 0 24 0M120 54q12-9 24 0t24 0 24 0 24 0M120 74q12-9 24 0t24 0 24 0 24 0" />
+      </svg>
+      <span className="stamp"><img src={src} alt="" /></span>
+    </div>
+  );
+}
 function Editor({ draft, relatedDrafts=[], demo, busy, update, onPublication, publishingEnabled, publishingSchedule, onPublishingSettings }) {
   const locked=Boolean(draft.publication&&draft.publication.status!=='prepared');
   busy=busy||locked;
@@ -454,6 +469,7 @@ function Editor({ draft, relatedDrafts=[], demo, busy, update, onPublication, pu
   };
   return (
     <>
+      <article className={draft.status==='approved' ? "postcard is-approved" : "postcard"}>
       <section className="canvas" aria-label={t("照片预览")}>
         <div className="loupe-bar">
           <span className="loupe-frame">{String(index + 1).padStart(2, "0")} / {String(form.photos.length).padStart(2, "0")}</span>
@@ -471,7 +487,7 @@ function Editor({ draft, relatedDrafts=[], demo, busy, update, onPublication, pu
           />
         </div>
         {photoFailedId === photo.id && <p className="review-warning" role="alert">{t("图片存储暂不可用，请检查 R2 连接。")}</p>}
-        <div className="filmstrip">
+        {form.photos.length > 1 && <div className="filmstrip">
           {form.photos.map((p, i) => (
             <button
               key={p.id}
@@ -492,9 +508,10 @@ function Editor({ draft, relatedDrafts=[], demo, busy, update, onPublication, pu
               </span>
             </button>
           ))}
-        </div>
+        </div>}
+        <details className="adjust">
+        <summary>{t("整组构图")}</summary>
         <fieldset className="framing" disabled={draft.status==='trash'||busy}>
-          <legend>{t("整组构图")}</legend>
           <div className="date-fields">
             <label>{t("统一尺寸")}<select value={form.aspect||'4:5'} onChange={e=>set('aspect',e.target.value)}>
               {aspects.map(value=><option key={value} value={value}>{t(ASPECT_LABELS[value]||value)}</option>)}
@@ -526,6 +543,7 @@ function Editor({ draft, relatedDrafts=[], demo, busy, update, onPublication, pu
             disabled={form.photos.length === 1}
           >{t("移出这篇")}</button>
         </div>}
+        </details>
         <p className="muted">
           {demo
             ? t("AI 生成的示例照片，尚未连接 OneDrive。")
@@ -534,6 +552,7 @@ function Editor({ draft, relatedDrafts=[], demo, busy, update, onPublication, pu
         <p className="selection-reason">{localizedDraftText(form,'reason',locale)}</p>
       </section>
       <section className="editor" aria-label={t("帖子编辑")}>
+        <Stamp src={demo ? "/demo-coast.webp" : "/api/photos/" + form.photos[0].id} />
         <label className="title-label">{t("主题")}<input
             className="title-input"
             dir="auto"
@@ -544,8 +563,7 @@ function Editor({ draft, relatedDrafts=[], demo, busy, update, onPublication, pu
           />
         </label>
         {draft.status==='approved' && draft.approvalSource==='owner_scheduled_v1' && <p className="muted">{t(publishingSchedule?.publishMode==='automatic'?"已由你批准，正等待排期发布。":"已批准，保留在发布队列中。")}</p>}
-        <hr />
-        <label>{t("文案")}<textarea dir="auto"
+        <label className="message-label">{t("文案")}<textarea dir="auto"
             value={form.caption}
             readOnly={draft.status==='trash'||locked}
             rows={4}
@@ -553,7 +571,7 @@ function Editor({ draft, relatedDrafts=[], demo, busy, update, onPublication, pu
             onChange={(e) => set("caption", e.target.value)}
           />
         </label>
-        <label>
+        <label className="address-label">
           Hashtags
           <textarea dir="auto"
             value={form.hashtags}
@@ -619,8 +637,10 @@ function Editor({ draft, relatedDrafts=[], demo, busy, update, onPublication, pu
             )}
           </div>
         </div>
-        <button className="button secondary" disabled={demo||busy||dirty||exporting||draft.status!=='approved'} onClick={download}>{exporting?t('正在生成…')+' '+exportProgress:t('下载成品 ZIP')}</button>
-        <p className="muted">{t('从已批准原图生成统一 1080px 宽 JPEG，不保留 GPS；同时附上文案。')}</p>
+        {draft.status==='approved' && <>
+          <button className="button secondary" disabled={demo||busy||dirty||exporting} onClick={download}>{exporting?t('正在生成…')+' '+exportProgress:t('下载成品 ZIP')}</button>
+          <p className="muted">{t('从已批准原图生成统一 1080px 宽 JPEG，不保留 GPS；同时附上文案。')}</p>
+        </>}
         {exportError&&<p role="alert">{t('导出失败：请确认批准、原图格式和版本；单张最多 25 MB，且清晰度足够。')}</p>}
         <p className="muted bottom-note">
           {dirty
@@ -638,6 +658,7 @@ function Editor({ draft, relatedDrafts=[], demo, busy, update, onPublication, pu
         </div>}
         </>}
       </section>
+      </article>
       {!demo&&draft.status==='approved'&&(publishingEnabled||draft.approvalSource==='owner_scheduled_v1')&&<Publishing draft={draft} onChange={onPublication} disabled={dirty} schedule={publishingSchedule} onSettings={onPublishingSettings} />}
     </>
   );

@@ -16,6 +16,7 @@ React / Vite 前端，Cloudflare Worker 提供 API，Python 照片处理脚本�
 - `runtime/` — 运行时。
 - `deploy/` — systemd 部署。
 - `docs/` — 英文为默认，中文加 `.zh-CN.md` 后缀。
+- `DESIGN.md` — 界面设计方向。
 - `tests/` — 测试。
 
 ## 本地验证
