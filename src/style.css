@@ -219,7 +219,7 @@ nav.visitor-nav {
 }
 
 nav.visitor-nav + .header-controls {
-  margin-left: 0;
+  flex-grow: 0;
 }
 
 nav button {
@@ -248,10 +248,10 @@ nav button.active {
 
 .header-controls {
   display: flex;
+  flex: 1 0 auto;
   align-items: center;
+  justify-content: flex-end;
   gap: 8px;
-  margin-inline-start: auto;
-  flex-shrink: 0;
 }
 
 select.language-switch,
@@ -273,6 +273,10 @@ select.language-switch:hover,
 select.theme-switch:hover {
   border-color: var(--accent);
   color: var(--ink);
+}
+
+.identity:empty {
+  display: none;
 }
 
 /* A wrapped account button stays at the end of its row. */
@@ -1448,9 +1452,6 @@ footer {
     order: 2;
     width: 100%;
     margin-left: 0;
-  }
-  .identity {
-    margin-left: auto;
   }
   select.language-switch,
   select.theme-switch {
