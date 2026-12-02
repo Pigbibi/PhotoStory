@@ -309,5 +309,9 @@
   "界面主题": "Tema",
   "跟随系统": "Sistema",
   "浅色": "Claro",
-  "深色": "Oscuro"
+  "深色": "Oscuro",
+  "重试": "Reintentar",
+  "没有这个页面": "Página no encontrada",
+  "返回首页": "Volver al inicio",
+  "草稿没有改变，也没有发布任何内容。": "Tus borradores no han cambiado y no se ha publicado nada."
 }

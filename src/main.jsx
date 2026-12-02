@@ -63,6 +63,7 @@ function App() {
   const {t,locale,date}=useI18n();
   const [session, setSession] = useState(null),
     [sessionLoaded, setSessionLoaded] = useState(false),
+    [loadFailed, setLoadFailed] = useState(false),
     [view, setView] = useState("review"),
     [demo, setDemo] = useState(false),
     [drafts, setDrafts] = useState([]),
@@ -80,7 +81,9 @@ function App() {
           ds.some((d) => d.id === prev) ? prev : ds[0]?.id,
         );
       }
+      setLoadFailed(false);
     } catch {
+      setLoadFailed(true);
       setMessage("暂时无法连接网站服务。");
     } finally {
       setSessionLoaded(true);
@@ -225,13 +228,24 @@ function App() {
           {session.publishingIssue.failure && <p>{t('Publication failure details',{time:new Date(session.publishingIssue.failure.at).toLocaleString(),stage:session.publishingIssue.failure.stage,code:session.publishingIssue.failure.code??session.publishingIssue.failure.httpStatus??'-'})}</p>}
           <button onClick={()=>{setView('queue');setSelected(session.publishingIssue.draftId);}}>{t('Publishing Queue')}</button>
         </div>}
-        {message && (
+        {message && !(loadFailed && !demo && !drafts.length && view !== "settings") && (
           <div className="notice" role="status">
             {t(message)}
             <button aria-label={t("关闭提示")} onClick={() => setMessage("")}>{t("关闭")}</button>
           </div>
         )}
-        {view === "history" && session?.user && !demo ? <History api={api}/> : view === "settings" ? (
+        {location.pathname !== "/" ? (
+          <section className="empty">
+            <h1>{t("没有这个页面")}</h1>
+            <a className="button secondary" href="/">{t("返回首页")}</a>
+          </section>
+        ) : loadFailed && !demo && !drafts.length && view !== "settings" ? (
+          <section className="empty" role="alert">
+            <h1>{t("暂时无法连接网站服务。")}</h1>
+            <p>{t("草稿没有改变，也没有发布任何内容。")}</p>
+            <button type="button" className="button secondary" onClick={load}>{t("重试")}</button>
+          </section>
+        ) : view === "history" && session?.user && !demo ? <History api={api}/> : view === "settings" ? (
           <Settings session={session} notify={setMessage} />
         ) : !sessionLoaded && !demo ? (
           <div className="empty" role="status" aria-busy="true" />
