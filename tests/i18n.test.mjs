@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {LANGUAGES,localeOrDefault,direction,translate} from '../src/i18n-core.mjs';
+import {LANGUAGES,localeOrDefault,preferredLocale,direction,translate} from '../src/i18n-core.mjs';
 const catalog=code=>JSON.parse(readFileSync(new URL('../src/locales/'+code+'.json',import.meta.url)));
 const placeholders=s=>[...s.matchAll(/\{\w+\}/g)].map(m=>m[0]).sort();
 test('all 13 UI catalogs are complete and preserve named placeholders',()=>{
@@ -27,4 +27,9 @@ test('all current Chinese UI source strings have catalog entries',()=>{
    if(/[\u3400-\u9fff]/u.test(m[0]))assert.ok(Object.hasOwn(base,m[0].slice(1,-1)),file+': '+m[0]);
   }
  }
+});
+test('without a saved language the UI follows the browser',()=>{
+ assert.equal(preferredLocale('ja',['zh-CN']),'ja');
+ assert.equal(preferredLocale(null,['zh-CN','en']),'zh-CN');assert.equal(preferredLocale(null,['zh']),'zh-CN');assert.equal(preferredLocale(null,['zh-Hant-HK']),'zh-TW');
+ assert.equal(preferredLocale(null,['nl','de-AT']),'de');assert.equal(preferredLocale('invalid',['xx']),'en');assert.equal(preferredLocale(null,undefined),'en');
 });

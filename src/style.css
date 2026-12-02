@@ -1464,8 +1464,11 @@ footer {
   nav {
     order: 3;
     width: 100%;
-    flex-wrap: wrap;
-    overflow-x: visible;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  nav button {
+    min-height: 40px;
   }
   nav.visitor-nav {
     justify-content: flex-start;
@@ -1477,7 +1480,7 @@ footer {
   }
   select.language-switch,
   select.theme-switch {
-    max-width: 140px;
+    max-width: 104px;
   }
   main {
     padding: 14px 14px 36px;
@@ -1501,9 +1504,31 @@ footer {
     grid-column: auto;
     grid-row: auto;
   }
+  /* Drafts become a strip, so the selected draft stays on the first screen. */
   aside {
     position: static;
     max-height: none;
+    min-width: 0;
+    flex-flow: row nowrap;
+    align-items: stretch;
+    overflow-x: auto;
+  }
+  aside h2 {
+    flex: 0 0 auto;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    margin: 0;
+    padding: 0 4px 0 0;
+    border-bottom: 0;
+  }
+  aside .draft-row {
+    flex: 0 0 232px;
+  }
+  aside .text-button {
+    flex: 0 0 auto;
+    padding: 4px 8px;
+    white-space: nowrap;
   }
   .mat {
     padding: 12px;

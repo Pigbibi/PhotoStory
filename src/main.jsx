@@ -140,8 +140,8 @@ function App() {
       setBusy(false);
     }
   };
-  const current = drafts.find((d) => d.id === selected),
-    filtered = drafts.filter((d) => inView(d, view));
+  const filtered = drafts.filter((d) => inView(d, view)),
+    current = filtered.find((d) => d.id === selected) ?? filtered[0];
   return (
     <>
       <header>
@@ -297,7 +297,7 @@ function App() {
                 <button
                   key={d.id}
                   className={
-                    "draft-row " + (d.id === selected ? "selected" : "")
+                    "draft-row " + (d.id === current?.id ? "selected" : "")
                   }
                   onClick={() => setSelected(d.id)}
                 >
@@ -330,7 +330,7 @@ function App() {
                 >{t("管理照片来源")}</button>
               )}
             </aside>
-            {current && filtered.some((d) => d.id === current.id) ? (
+            {current ? (
               <Editor
                 key={current.id + ":" + current.version}
                 draft={current}
