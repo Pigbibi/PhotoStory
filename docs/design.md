@@ -12,4 +12,4 @@ Layout: one postcard with the draft stack below. On phones the photo comes first
 
 Status: pending uses a dashed postmark and the "Approve" button; approved uses a solid postmark and the "Draft approved" label. Review concerns use a dashed outline and text.
 
-Avoid: text inside the postmark, because translations vary in length; a three-column admin layout, because the photo and message are the product.
+Avoid: translated text inside the postmark, because its length varies, so only the product name appears there; a three-column admin layout, because the photo and message are the product.

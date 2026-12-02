@@ -11,11 +11,12 @@ The repository contains no photos, accounts, tokens, database exports, or hosted
 AI service. You deploy your own Worker, D1 database, OneDrive connection,
 Cloudflare R2 bucket, and processor.
 
-![Current cyanotype review interface](docs/current-interface.jpg)
+Each draft is reviewed as a postcard: photo on one side, message and hashtags on
+the other, with a postmark that becomes solid on approval. The demo mode uses a
+built-in AI-generated image. See the [design record](docs/design.md).
 
-Current interface with the built-in AI-generated demo image; no user photos or
-connected accounts. Recorded photo-review flags, when present, highlight their
-matching thumbnail in orange; the warning opens that photo and follows its ID
+Recorded photo-review flags, when present, give their matching thumbnail a dashed
+outline; the warning opens that photo and follows its ID
 when reordered. No flag is inferred from the image or caption by the frontend.
 
 - [What it does](#what-it-does)
