@@ -8,7 +8,7 @@ PhotoStory 是面向单个私人照片工作流的开源自部署选片台。它
 仓库不包含任何真实照片、账号、令牌、数据库导出或作者的 AI 服务。每位部署者
 使用自己的 Cloudflare 资源、OneDrive、GitHub Actions 处理器和 AI 运行环境。
 
-![当前明信片审核界面](docs/current-interface.jpg)
+![当前蓝色审核界面](docs/current-interface.jpg)
 
 截图使用内置 AI 生成的演示图片，不含用户照片或已连接账号。已有逐张审核
 回执包含提示时，对应缩略图显示橙色边框；点击提示可查看照片，调序后仍按
