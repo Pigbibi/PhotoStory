@@ -54,7 +54,7 @@ async function api(path, method = "GET", body) {
     headers: body ? { "Content-Type": "application/json" } : {},
     body: body ? JSON.stringify(body) : undefined,
   });
-  const data = await r.json();
+  const data = await r.json().catch(() => ({}));
   if (!r.ok)
     throw new Error(errors[data.error] || "操作未完成，请检查设置后重试。");
   return data;
@@ -62,6 +62,7 @@ async function api(path, method = "GET", body) {
 function App() {
   const {t,locale,date}=useI18n();
   const [session, setSession] = useState(null),
+    [sessionLoaded, setSessionLoaded] = useState(false),
     [view, setView] = useState("review"),
     [demo, setDemo] = useState(false),
     [drafts, setDrafts] = useState([]),
@@ -81,6 +82,8 @@ function App() {
       }
     } catch {
       setMessage("暂时无法连接网站服务。");
+    } finally {
+      setSessionLoaded(true);
     }
   };
   useEffect(() => {
@@ -230,11 +233,13 @@ function App() {
         )}
         {view === "history" && session?.user && !demo ? <History api={api}/> : view === "settings" ? (
           <Settings session={session} notify={setMessage} />
+        ) : !sessionLoaded && !demo ? (
+          <div className="empty" role="status" aria-busy="true" />
         ) : !session?.user && !demo ? (
           <section className="welcome">
             <div className="welcome-copy">
               <p className="welcome-brand">PhotoStory</p>
-              <h2>{t("慢慢挑，喜欢了再分享。")}</h2>
+              <h1>{t("慢慢挑，喜欢了再分享。")}</h1>
               <p className="welcome-lede">{t("从 OneDrive 限定范围挑选风景照，起草配文并经 AI 复核；每篇由你亲手批准后才进入发布队列。")}</p>
               <div className="welcome-actions">
                 <a className="button primary" href="/auth/github/start">{t("使用 GitHub 登录")}</a>
@@ -828,7 +833,7 @@ function Settings({ session, notify }) {
             </ul>
           </>
         )}
-        <h2>04 / Instagram</h2>
+        <h2>Instagram</h2>
         <p>{t("Instagram 账号连接不会发布照片。")}</p>
         {session?.user && <>
           {session.instagram?.connected && <p>{t("已连接：@{username}",{username:session.instagram.username})}</p>}
