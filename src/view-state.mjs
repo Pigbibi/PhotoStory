@@ -6,3 +6,6 @@ export const currentDraft = (filtered, selected) => filtered.find((d) => d.id ==
 /** The full-page outage replaces the workspace only when there is nothing else to show. */
 export const showOutage = ({ loadFailed, demo, drafts, view }) =>
   loadFailed && !demo && !drafts.length && view !== "settings";
+
+/** ZIP export reads approved originals, so the control exists only for approved drafts. */
+export const showExport = (draft) => draft.status === "approved";

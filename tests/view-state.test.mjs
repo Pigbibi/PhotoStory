@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { currentDraft, showOutage } from '../src/view-state.mjs';
+import { currentDraft, showExport, showOutage } from '../src/view-state.mjs';
 
 test('the default draft is the first one in the current view', () => {
   const pending = [{ id: 'b' }, { id: 'c' }];
@@ -17,4 +17,8 @@ test('the outage page appears only when no draft can be shown', () => {
   assert.equal(showOutage({ ...failed, demo: true }), false);
   assert.equal(showOutage({ ...failed, drafts: [{ id: 'a' }] }), false);
   assert.equal(showOutage({ ...failed, view: 'settings' }), false);
+});
+
+test('ZIP export appears only for approved drafts', () => {
+  assert.deepEqual(['draft', 'approved', 'trash'].map((status) => showExport({ status })), [false, true, false]);
 });
