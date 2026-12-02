@@ -10,6 +10,7 @@ const LifecycleSettings = lazy(() => import('./LifecycleSettings.jsx'));
 import "./style.css";
 import {frameStyle,photoFrame} from "../worker/framing.mjs";
 import {aspects,feedbackCategories} from "../worker/vocabulary.mjs";
+import { OUTAGE_MESSAGE, currentDraft, showOutage } from './view-state.mjs';
 const demoDraft = {
   id: "demo-coast",
   title: "海边的慢时光",
@@ -63,6 +64,7 @@ function App() {
   const {t,locale,date}=useI18n();
   const [session, setSession] = useState(null),
     [sessionLoaded, setSessionLoaded] = useState(false),
+    [loadFailed, setLoadFailed] = useState(false),
     [view, setView] = useState("review"),
     [demo, setDemo] = useState(false),
     [drafts, setDrafts] = useState([]),
@@ -80,8 +82,11 @@ function App() {
           ds.some((d) => d.id === prev) ? prev : ds[0]?.id,
         );
       }
+      setLoadFailed(false);
+      setMessage((prev) => (prev === OUTAGE_MESSAGE ? "" : prev));
     } catch {
-      setMessage("暂时无法连接网站服务。");
+      setLoadFailed(true);
+      setMessage(OUTAGE_MESSAGE);
     } finally {
       setSessionLoaded(true);
     }
@@ -140,8 +145,9 @@ function App() {
       setBusy(false);
     }
   };
-  const current = drafts.find((d) => d.id === selected),
-    filtered = drafts.filter((d) => inView(d, view));
+  const filtered = drafts.filter((d) => inView(d, view)),
+    current = currentDraft(filtered, selected),
+    outage = showOutage({ loadFailed, demo, drafts, view });
   return (
     <>
       <header>
@@ -225,13 +231,24 @@ function App() {
           {session.publishingIssue.failure && <p>{t('Publication failure details',{time:new Date(session.publishingIssue.failure.at).toLocaleString(),stage:session.publishingIssue.failure.stage,code:session.publishingIssue.failure.code??session.publishingIssue.failure.httpStatus??'-'})}</p>}
           <button onClick={()=>{setView('queue');setSelected(session.publishingIssue.draftId);}}>{t('Publishing Queue')}</button>
         </div>}
-        {message && (
+        {message && !outage && (
           <div className="notice" role="status">
             {t(message)}
             <button aria-label={t("关闭提示")} onClick={() => setMessage("")}>{t("关闭")}</button>
           </div>
         )}
-        {view === "history" && session?.user && !demo ? <History api={api}/> : view === "settings" ? (
+        {window.location.pathname !== "/" ? (
+          <section className="empty">
+            <h1>{t("没有这个页面")}</h1>
+            <a className="button secondary" href="/">{t("返回首页")}</a>
+          </section>
+        ) : outage ? (
+          <section className="empty" role="alert">
+            <h1>{t(OUTAGE_MESSAGE)}</h1>
+            <p>{t("草稿没有改变，也没有发布任何内容。")}</p>
+            <button type="button" className="button secondary" onClick={load}>{t("重试")}</button>
+          </section>
+        ) : view === "history" && session?.user && !demo ? <History api={api}/> : view === "settings" ? (
           <Settings session={session} notify={setMessage} />
         ) : !sessionLoaded && !demo ? (
           <div className="empty" role="status" aria-busy="true" />
@@ -297,7 +314,7 @@ function App() {
                 <button
                   key={d.id}
                   className={
-                    "draft-row " + (d.id === selected ? "selected" : "")
+                    "draft-row " + (d.id === current?.id ? "selected" : "")
                   }
                   onClick={() => setSelected(d.id)}
                 >
@@ -330,7 +347,7 @@ function App() {
                 >{t("管理照片来源")}</button>
               )}
             </aside>
-            {current && filtered.some((d) => d.id === current.id) ? (
+            {current ? (
               <Editor
                 key={current.id + ":" + current.version}
                 draft={current}

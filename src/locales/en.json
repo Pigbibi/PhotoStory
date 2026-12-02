@@ -309,5 +309,9 @@
   "界面主题": "Theme",
   "跟随系统": "System",
   "浅色": "Light",
-  "深色": "Dark"
+  "深色": "Dark",
+  "重试": "Try again",
+  "没有这个页面": "Page not found",
+  "返回首页": "Back to home",
+  "草稿没有改变，也没有发布任何内容。": "Your drafts are unchanged and nothing was published."
 }
