@@ -179,10 +179,12 @@ sanitized binding and variable names with the current deployment, then run with
 `dry_run=false`. Production uses the existing provenance command and never
 retries a failed upload automatically.
 
-If it fails after upload starts, download the receipt artifact and inspect
-`receipt.json` before deciding whether another deployment is safe. A 403 during
-live readback should be resolved by adding only the specific read permission
-named by Cloudflare.
+If it fails after upload starts, download the sanitized receipt artifact and
+inspect `receipt.json` before deciding whether another deployment is safe. The
+public artifact contains only the receipt format, status, and failed step; it
+never contains Cloudflare deployment or version identifiers. A 403 during live
+readback should be resolved by adding only the specific read permission named
+by Cloudflare.
 
 Register these redirects with your own applications:
 

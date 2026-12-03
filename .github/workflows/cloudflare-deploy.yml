@@ -120,6 +120,7 @@ jobs:
             throw new Error("APP_ORIGIN or INSTAGRAM_REDIRECT_URI must provide an HTTPS origin without credentials");
           }
           console.log(`::add-mask::${workerUrl.origin}`);
+          console.log(`::add-mask::${workerUrl.hostname}`);
           fs.appendFileSync(process.env.GITHUB_ENV, `CLOUDFLARE_WORKER_URL=${workerUrl.origin}\n`);
           const summary = {
             worker_name_configured: Boolean(config.name),
@@ -162,12 +163,41 @@ jobs:
           set -euo pipefail
           npm run deploy
 
-      - name: Upload provenance receipt
+      - name: Prepare sanitized provenance receipt
+        if: ${{ always() && !inputs.dry_run }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          source = Path("private/deploy-receipts")
+          receipts = list(source.rglob("receipt.json")) if source.is_dir() else []
+          if len(receipts) > 1:
+              raise SystemExit("multiple deployment receipts were produced")
+          if receipts:
+              receipt = json.loads(receipts[0].read_text(encoding="utf-8"))
+              safe = {
+                  key: receipt[key]
+                  for key in ("format", "status", "failed_step")
+                  if key in receipt
+              }
+              if "status" not in safe:
+                  raise SystemExit("deployment receipt has no status")
+              target = Path(os.environ["RUNNER_TEMP"]) / "photostory-deploy-receipt"
+              target.mkdir(mode=0o700)
+              (target / "receipt.json").write_text(
+                  json.dumps(safe, sort_keys=True, indent=2) + "\n",
+                  encoding="utf-8",
+              )
+          PY
+
+      - name: Upload sanitized provenance receipt
         if: ${{ always() && !inputs.dry_run }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: photostory-deploy-receipt-${{ github.run_id }}-${{ github.run_attempt }}
-          path: private/deploy-receipts/
+          path: ${{ runner.temp }}/photostory-deploy-receipt/
           if-no-files-found: warn
           retention-days: 30
 
