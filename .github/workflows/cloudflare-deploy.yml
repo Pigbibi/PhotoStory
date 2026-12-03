@@ -95,12 +95,30 @@ jobs:
               throw new Error(`Runtime secret ${key} must stay in Cloudflare Secrets, not wrangler.local.jsonc vars`);
             }
           }
+          const requiredVars = [
+            "MEDIA_STORAGE",
+            "STORAGE_MAX_BYTES",
+            "STORAGE_READ_LIMIT",
+            "STORAGE_WRITE_LIMIT",
+            "SCREEN_RESUME_APP_ID",
+            "SCREEN_RESUME_INSTALLATION_ID",
+          ];
+          const missingVars = requiredVars.filter((key) => !presentVars.includes(key));
+          const d1Bindings = (config.d1_databases ?? []).map((d) => d.binding);
+          const r2Bindings = (config.r2_buckets ?? []).map((r) => r.binding);
+          const rateLimits = (config.ratelimits ?? []).map((r) => r.name);
+          if (missingVars.length) {
+            throw new Error(`wrangler.local.jsonc is missing required production vars: ${missingVars.join(", ")}`);
+          }
+          if (!d1Bindings.includes("DB") || !r2Bindings.includes("MEDIA_BUCKET") || !rateLimits.includes("AUTH_LIMITER") || config.assets?.binding !== "ASSETS") {
+            throw new Error("wrangler.local.jsonc is missing the required DB, MEDIA_BUCKET, AUTH_LIMITER, or ASSETS binding");
+          }
           const summary = {
-            name: config.name,
+            worker_name_configured: Boolean(config.name),
             vars_keys: presentVars,
-            d1_bindings: (config.d1_databases ?? []).map((d) => d.binding),
-            r2_bindings: (config.r2_buckets ?? []).map((r) => r.binding),
-            ratelimits: (config.ratelimits ?? []).map((r) => r.name),
+            d1_bindings: d1Bindings,
+            r2_bindings: r2Bindings,
+            ratelimits: rateLimits,
             assets_binding: config.assets?.binding ?? null,
           };
           console.log("Sanitized config summary:", JSON.stringify(summary, null, 2));
@@ -115,7 +133,16 @@ jobs:
         run: |
           set -euo pipefail
           npm run build
-          npx --no-install wrangler deploy --config wrangler.local.jsonc --dry-run --outdir "$RUNNER_TEMP/photostory-dry-run"
+          log="$RUNNER_TEMP/photostory-dry-run.log"
+          if ! npx --no-install wrangler deploy --config wrangler.local.jsonc --dry-run --outdir "$RUNNER_TEMP/photostory-dry-run" >"$log" 2>&1; then
+            if grep -Eq '(^|[^0-9])403([^0-9]|$)' "$log"; then
+              echo "Wrangler dry-run failed with HTTP 403; check the token account scope and minimum required permission." >&2
+            else
+              echo "Wrangler dry-run failed; raw output was suppressed because it may contain protected configuration values." >&2
+            fi
+            exit 1
+          fi
+          echo "Wrangler dry-run completed."
 
       - name: Deploy via release_provenance.py (no automatic retry)
         if: ${{ !inputs.dry_run }}
@@ -147,7 +174,15 @@ jobs:
           set -euo pipefail
           deployments_json="$RUNNER_TEMP/deployments.json"
           version_json="$RUNNER_TEMP/version.json"
-          npx --no-install wrangler deployments list --config wrangler.local.jsonc --json > "$deployments_json"
+          readback_log="$RUNNER_TEMP/photostory-readback.log"
+          if ! npx --no-install wrangler deployments list --config wrangler.local.jsonc --json >"$deployments_json" 2>"$readback_log"; then
+            if grep -Eq '(^|[^0-9])403([^0-9]|$)' "$readback_log"; then
+              echo "Deployment readback failed with HTTP 403; add only the specific read permission required by Cloudflare." >&2
+            else
+              echo "Deployment readback failed; raw output was suppressed because it may contain protected identifiers." >&2
+            fi
+            exit 1
+          fi
           latest_version_id="$(node -e '
             const fs = require("fs");
             const data = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
@@ -158,18 +193,30 @@ jobs:
             if (!v || !v.version_id) process.exit(1);
             console.log(v.version_id);
           ' "$deployments_json")"
-          npx --no-install wrangler versions view "$latest_version_id" --config wrangler.local.jsonc --json > "$version_json"
+          echo "::add-mask::$latest_version_id"
+          if ! npx --no-install wrangler versions view "$latest_version_id" --config wrangler.local.jsonc --json >"$version_json" 2>"$readback_log"; then
+            if grep -Eq '(^|[^0-9])403([^0-9]|$)' "$readback_log"; then
+              echo "Version readback failed with HTTP 403; add only the specific read permission required by Cloudflare." >&2
+            else
+              echo "Version readback failed; raw output was suppressed because it may contain protected identifiers." >&2
+            fi
+            exit 1
+          fi
           node -e '
             const fs = require("fs");
             const v = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+            const versionId = v.id ?? v.version_id;
+            if (!versionId || versionId !== process.argv[2]) {
+              throw new Error("Version readback did not match the deployed version");
+            }
             const bindings = v.resources?.bindings ?? [];
             const summary = {
-              version_id: v.id,
+              version_id_verified: true,
               binding_count: bindings.length,
               bindings: bindings.map((b) => b.type + ":" + b.name).sort(),
             };
             console.log("Live readback:", JSON.stringify(summary, null, 2));
-          ' "$version_json"
+          ' "$version_json" "$latest_version_id"
 
           if [[ -z "${CLOUDFLARE_WORKER_URL:-}" ]]; then
             echo "Missing worker URL: set vars.PHOTOSTORY_URL or vars.CLOUDFLARE_WORKER_URL" >&2
