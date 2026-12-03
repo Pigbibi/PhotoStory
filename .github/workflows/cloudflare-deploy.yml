@@ -166,7 +166,12 @@ jobs:
           WRANGLER_SEND_METRICS: "false"
         run: |
           set -euo pipefail
-          npm run deploy
+          deploy_log="$RUNNER_TEMP/photostory-provenance-deploy.log"
+          if ! npm run deploy >"$deploy_log" 2>&1; then
+            echo "Provenance deployment failed; protected output was suppressed. Inspect the sanitized receipt artifact before deciding whether a retry is safe." >&2
+            exit 1
+          fi
+          echo "Provenance deployment completed."
 
       - name: Prepare sanitized provenance receipt
         if: ${{ always() && !inputs.dry_run }}
