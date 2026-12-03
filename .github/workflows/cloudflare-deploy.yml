@@ -1,0 +1,196 @@
+name: Cloudflare Workers Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Build and run wrangler --dry-run only (do not deploy to production)
+        type: boolean
+        default: true
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: photostory-cloudflare-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
+    environment: web-production
+    name: Build and Deploy PhotoStory Worker
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Worker tests
+        run: npm test
+
+      - name: Materialize wrangler.local.jsonc and inspect bindings
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_WRANGLER_CONFIG: ${{ secrets.CLOUDFLARE_WRANGLER_CONFIG }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]]; then
+            echo "Missing secret CLOUDFLARE_ACCOUNT_ID" >&2
+            exit 1
+          fi
+          if [[ -z "${CLOUDFLARE_API_TOKEN:-}" ]]; then
+            echo "Missing secret CLOUDFLARE_API_TOKEN" >&2
+            exit 1
+          fi
+          if [[ -z "${CLOUDFLARE_WRANGLER_CONFIG:-}" ]]; then
+            echo "Missing secret CLOUDFLARE_WRANGLER_CONFIG" >&2
+            exit 1
+          fi
+          umask 077
+          printf '%s\n' "$CLOUDFLARE_WRANGLER_CONFIG" > wrangler.local.jsonc
+          node --input-type=module - <<'JS'
+          import { unstable_readConfig } from "wrangler";
+          const config = unstable_readConfig({ config: "wrangler.local.jsonc" });
+          const raw = JSON.stringify(config);
+          for (const placeholder of ["REPLACE_WITH_YOUR_D1_DATABASE_ID", "YOUR_GITHUB_USERNAME"]) {
+            if (raw.includes(placeholder)) {
+              throw new Error(`wrangler.local.jsonc still contains placeholder: ${placeholder}`);
+            }
+          }
+          if (config.account_id && config.account_id !== process.env.CLOUDFLARE_ACCOUNT_ID) {
+            throw new Error("wrangler.local.jsonc account_id does not match CLOUDFLARE_ACCOUNT_ID");
+          }
+          const forbiddenVars = [
+            "GITHUB_CLIENT_ID",
+            "GITHUB_CLIENT_SECRET",
+            "SESSION_SECRET",
+            "MICROSOFT_CLIENT_SECRET",
+            "INSTAGRAM_CLIENT_SECRET",
+            "SCREEN_RESUME_PRIVATE_KEY",
+          ];
+          const presentVars = Object.keys(config.vars ?? {}).sort();
+          for (const key of forbiddenVars) {
+            if (presentVars.includes(key)) {
+              throw new Error(`Runtime secret ${key} must stay in Cloudflare Secrets, not wrangler.local.jsonc vars`);
+            }
+          }
+          const summary = {
+            name: config.name,
+            vars_keys: presentVars,
+            d1_bindings: (config.d1_databases ?? []).map((d) => d.binding),
+            r2_bindings: (config.r2_buckets ?? []).map((r) => r.binding),
+            ratelimits: (config.ratelimits ?? []).map((r) => r.name),
+            assets_binding: config.assets?.binding ?? null,
+          };
+          console.log("Sanitized config summary:", JSON.stringify(summary, null, 2));
+          JS
+
+      - name: Dry-run build and wrangler deploy
+        if: ${{ inputs.dry_run }}
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          set -euo pipefail
+          npm run build
+          npx --no-install wrangler deploy --config wrangler.local.jsonc --dry-run --outdir "$RUNNER_TEMP/photostory-dry-run"
+
+      - name: Deploy via release_provenance.py (no automatic retry)
+        if: ${{ !inputs.dry_run }}
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          set -euo pipefail
+          npm run deploy
+
+      - name: Upload provenance receipt
+        if: ${{ always() && !inputs.dry_run }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: photostory-deploy-receipt-${{ github.run_id }}-${{ github.run_attempt }}
+          path: private/deploy-receipts/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Post-deploy readback and HTTP verification
+        if: ${{ !inputs.dry_run }}
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_WORKER_URL: ${{ vars.CLOUDFLARE_WORKER_URL || vars.PHOTOSTORY_URL }}
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          set -euo pipefail
+          deployments_json="$RUNNER_TEMP/deployments.json"
+          version_json="$RUNNER_TEMP/version.json"
+          npx --no-install wrangler deployments list --config wrangler.local.jsonc --json > "$deployments_json"
+          latest_version_id="$(node -e '
+            const fs = require("fs");
+            const data = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+            const list = Array.isArray(data) ? data : (data.items ?? data.deployments ?? []);
+            if (!list.length) process.exit(1);
+            const latest = list.reduce((a, b) => (a.created_on > b.created_on ? a : b));
+            const v = (latest.versions ?? [])[0];
+            if (!v || !v.version_id) process.exit(1);
+            console.log(v.version_id);
+          ' "$deployments_json")"
+          npx --no-install wrangler versions view "$latest_version_id" --config wrangler.local.jsonc --json > "$version_json"
+          node -e '
+            const fs = require("fs");
+            const v = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+            const bindings = v.resources?.bindings ?? [];
+            const summary = {
+              version_id: v.id,
+              binding_count: bindings.length,
+              bindings: bindings.map((b) => b.type + ":" + b.name).sort(),
+            };
+            console.log("Live readback:", JSON.stringify(summary, null, 2));
+          ' "$version_json"
+
+          if [[ -z "${CLOUDFLARE_WORKER_URL:-}" ]]; then
+            echo "Missing worker URL: set vars.PHOTOSTORY_URL or vars.CLOUDFLARE_WORKER_URL" >&2
+            exit 1
+          fi
+          base_url="${CLOUDFLARE_WORKER_URL%/}"
+          check_status() {
+            local path="$1"
+            local expected="$2"
+            local code
+            code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "${base_url}${path}")"
+            echo "HTTP ${path} -> ${code} (expected ${expected})"
+            if [[ "$code" != "$expected" ]]; then
+              echo "Unexpected status for ${path}: got ${code}, expected ${expected}" >&2
+              exit 1
+            fi
+          }
+          check_status "/" "200"
+          check_status "/api/drafts" "401"
+          check_status "/__deploy_probe_nonexistent__" "200"
+
+      - name: Clean up generated local config
+        if: always()
+        run: rm -f wrangler.local.jsonc
