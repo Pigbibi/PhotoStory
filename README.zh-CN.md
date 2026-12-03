@@ -135,6 +135,10 @@ Resources 只包含目标 Cloudflare 账户，初始权限仅为
 生产站已有的六个存储与恢复变量。OAuth、Session、Microsoft/Instagram Client Secret
 和恢复私钥继续保存在 Cloudflare Worker Secrets 中。
 
+部署后的 HTTP 校验从受保护配置中的 `APP_ORIGIN` 读取站点地址；未设置时使用
+`INSTAGRAM_REDIRECT_URI` 的 origin。workflow 会先遮蔽该值，再交给后续步骤；现有
+仓库变量 `PHOTOSTORY_URL` 仍可供处理器 workflow 使用。
+
 在 `main` 分支运行 `Cloudflare Workers Deploy` 时，先保持 `dry_run=true`，核对脱敏
 后的绑定和变量名，再运行 `dry_run=false`。真实部署继续走现有发布回执脚本，上传失败
 绝不自动重试。

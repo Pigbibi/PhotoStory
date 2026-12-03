@@ -169,6 +169,11 @@ screen-resume variables used by the production deployment. Keep OAuth secrets,
 session secrets, Microsoft and Instagram client secrets, and the screen-resume
 private key in Cloudflare Worker Secrets.
 
+Post-deploy HTTP verification reads its origin from `APP_ORIGIN`, or from the
+origin of `INSTAGRAM_REDIRECT_URI`, inside that protected configuration. The
+workflow masks the value before later steps use it; the existing
+`PHOTOSTORY_URL` repository variable remains available to processor workflows.
+
 Run `Cloudflare Workers Deploy` from `main` with `dry_run=true` first. Compare the
 sanitized binding and variable names with the current deployment, then run with
 `dry_run=false`. Production uses the existing provenance command and never
