@@ -115,7 +115,12 @@ jobs:
             throw new Error("wrangler.local.jsonc is missing the required DB, MEDIA_BUCKET, AUTH_LIMITER, or ASSETS binding");
           }
           const workerUrlSource = config.vars?.APP_ORIGIN ?? config.vars?.INSTAGRAM_REDIRECT_URI ?? "";
-          const workerUrl = new URL(workerUrlSource);
+          let workerUrl;
+          try {
+            workerUrl = new URL(workerUrlSource);
+          } catch {
+            throw new Error("APP_ORIGIN or INSTAGRAM_REDIRECT_URI must be a valid URL");
+          }
           if (workerUrl.protocol !== "https:" || workerUrl.username || workerUrl.password) {
             throw new Error("APP_ORIGIN or INSTAGRAM_REDIRECT_URI must provide an HTTPS origin without credentials");
           }
@@ -265,11 +270,15 @@ jobs:
             exit 1
           fi
           base_url="${CLOUDFLARE_WORKER_URL%/}"
+          curl_error="$RUNNER_TEMP/photostory-http-probe.log"
           check_status() {
             local path="$1"
             local expected="$2"
             local code
-            code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "${base_url}${path}")"
+            if ! code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "${base_url}${path}" 2>"$curl_error")"; then
+              echo "HTTP verification request failed; endpoint details were suppressed." >&2
+              exit 1
+            fi
             echo "HTTP ${path} -> ${code} (expected ${expected})"
             if [[ "$code" != "$expected" ]]; then
               echo "Unexpected status for ${path}: got ${code}, expected ${expected}" >&2
