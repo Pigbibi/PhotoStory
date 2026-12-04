@@ -6,7 +6,7 @@ import React from "react";
 // accessible content, so the SVG never competes with the real message.
 const POSTCARD_KINDS = new Set(["empty", "outage", "loading"]);
 
-// Fixed bilingual artwork, not interface copy: 退回 / RETURN TO SENDER.
+// Fixed bilingual artwork ("return to sender"), not interface copy.
 // The postmark is decorative and aria-hidden, so it is not translated.
 const OUTAGE_STAMP = "\u9000\u56de / RETURN TO SENDER";
 
