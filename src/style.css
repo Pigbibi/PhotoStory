@@ -178,7 +178,8 @@ header {
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 14px;
-  padding: 10px 24px;
+  /* Keep header content on the same 1480px column as main and footer. */
+  padding: 10px max(24px, calc((100% - 1480px) / 2 + 24px));
   background: var(--header-bg);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
