@@ -1456,6 +1456,98 @@ input[type="radio"] {
   font-size: 0.9rem;
 }
 
+/* Themed empty, loading and error art */
+.postcard-art {
+  display: block;
+  width: 200px;
+  max-width: 100%;
+  height: auto;
+  max-height: 120px;
+  margin-inline: auto;
+}
+
+.postcard-art-card {
+  fill: var(--surface-elevated);
+  stroke: var(--border);
+  stroke-width: 1.5;
+}
+
+.postcard-art-divider {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+
+/* The stamp keeps the perforated mask from the review desk, scaled down. */
+.postcard-art .stamp {
+  width: 36px;
+  height: 44px;
+  padding: 0;
+  background: transparent;
+  fill: var(--surface-subtle);
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+
+.postcard-art-stamp-window {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.postcard-art .postmark {
+  width: auto;
+  margin: 0;
+  opacity: 0.6;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: rotate(-9deg);
+}
+
+.postcard-art .postmark text {
+  font-size: 8px;
+}
+
+.postcard-art-loading .postcard-art-card {
+  fill: var(--surface-subtle);
+  stroke: var(--border-strong);
+  stroke-dasharray: 4 4;
+}
+
+.postcard-art-shimmer-band {
+  fill: var(--accent);
+  opacity: 0;
+  animation: postcard-art-shimmer 2.2s ease-in-out infinite;
+}
+
+@keyframes postcard-art-shimmer {
+  0% {
+    transform: translateX(-190px);
+    opacity: 0;
+  }
+  25%,
+  70% {
+    opacity: 0.16;
+  }
+  100% {
+    transform: translateX(190px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .postcard-art-shimmer-band {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+.history-empty {
+  padding: 24px 20px;
+}
+
 /* Settings, Lifecycle & History */
 .settings {
   display: flex;
