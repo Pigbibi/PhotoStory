@@ -313,5 +313,10 @@
   "重试": "Try again",
   "没有这个页面": "Page not found",
   "返回首页": "Back to home",
-  "草稿没有改变，也没有发布任何内容。": "Your drafts are unchanged and nothing was published."
+  "草稿没有改变，也没有发布任何内容。": "Your drafts are unchanged and nothing was published.",
+  "发布前逐张看一遍：人物、隐私、位置和文案。AI 可能漏看。": "Before publishing, look through every photo: people, privacy, location, and caption. AI can miss things.",
+  "完整照片": "Whole photo",
+  "裁满 {aspect}": "Fill {aspect}",
+  "界面与语言": "Appearance and language",
+  "语言": "Language"
 }

@@ -313,5 +313,10 @@
   "重试": "Réessayer",
   "没有这个页面": "Page introuvable",
   "返回首页": "Retour à l’accueil",
-  "草稿没有改变，也没有发布任何内容。": "Vos brouillons sont inchangés et rien n’a été publié."
+  "草稿没有改变，也没有发布任何内容。": "Vos brouillons sont inchangés et rien n’a été publié.",
+  "发布前逐张看一遍：人物、隐私、位置和文案。AI 可能漏看。": "Avant de publier, vérifiez chaque photo : personnes, vie privée, lieu et légende. L’IA peut manquer certains détails.",
+  "完整照片": "Photo entière",
+  "裁满 {aspect}": "Remplir {aspect}",
+  "界面与语言": "Apparence et langue",
+  "语言": "Langue"
 }
