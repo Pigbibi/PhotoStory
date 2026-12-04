@@ -313,5 +313,10 @@
   "重试": "Erneut versuchen",
   "没有这个页面": "Seite nicht gefunden",
   "返回首页": "Zur Startseite",
-  "草稿没有改变，也没有发布任何内容。": "Deine Entwürfe sind unverändert und nichts wurde veröffentlicht."
+  "草稿没有改变，也没有发布任何内容。": "Deine Entwürfe sind unverändert und nichts wurde veröffentlicht.",
+  "发布前逐张看一遍：人物、隐私、位置和文案。AI 可能漏看。": "Vor der Veröffentlichung jedes Foto prüfen: Personen, Privatsphäre, Ort und Text. KI kann Dinge übersehen.",
+  "完整照片": "Ganzes Foto",
+  "裁满 {aspect}": "{aspect} ausfüllen",
+  "界面与语言": "Darstellung und Sprache",
+  "语言": "Sprache"
 }

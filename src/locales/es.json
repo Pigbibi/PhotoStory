@@ -313,5 +313,10 @@
   "重试": "Reintentar",
   "没有这个页面": "Página no encontrada",
   "返回首页": "Volver al inicio",
-  "草稿没有改变，也没有发布任何内容。": "Tus borradores no han cambiado y no se ha publicado nada."
+  "草稿没有改变，也没有发布任何内容。": "Tus borradores no han cambiado y no se ha publicado nada.",
+  "发布前逐张看一遍：人物、隐私、位置和文案。AI 可能漏看。": "Antes de publicar, revisa cada foto: personas, privacidad, ubicación y texto. La IA puede pasar algo por alto.",
+  "完整照片": "Foto completa",
+  "裁满 {aspect}": "Rellenar {aspect}",
+  "界面与语言": "Apariencia e idioma",
+  "语言": "Idioma"
 }
