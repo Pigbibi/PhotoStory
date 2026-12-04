@@ -1,4 +1,5 @@
 import React,{useEffect,useState} from 'react';
+import PostcardArt from './postcard-art.jsx';
 import {useI18n} from './i18n.jsx';
 export default function History({api}){
  const {t}=useI18n(),[data,setData]=useState(null),[matching,setMatching]=useState(null),[failed,setFailed]=useState(false),[busy,setBusy]=useState(false),[confirming,setConfirming]=useState(false),[running,setRunning]=useState(false);
@@ -17,6 +18,7 @@ export default function History({api}){
    </div>
   </div>
   {failed&&<p role="alert">{t('操作没有完成。请检查连接状态；未自动重试。')}</p>}
+  {!data&&!failed&&<div className="empty history-empty" role="status" aria-busy="true"><PostcardArt kind="loading" /></div>}
   {data&&<>
    <div className="history-stats">
     <div className="sum-card"><span className="sum-label">{t('Publication history')}</span><strong>{t('History totals',{posts:data.posts,photos:data.photos,unique:data.uniquePhotos})}</strong></div>
@@ -24,10 +26,12 @@ export default function History({api}){
     {matching&&<div className="sum-card"><span className="sum-label">OneDrive</span><strong>{t('Historical match status',{confirmed:matching.confirmedCount,proposals:matching.proposalCount})}</strong><span className="muted">{t('Historical matches require confirmation before exclusion.')}</span>{matching.pendingCount>0&&<button className="button secondary history-action" disabled={confirming} onClick={confirmMatches}>{t('Confirm all visible matches')}</button>}</div>}
    </div>
    <p className="notice history-banner">{t('History coverage warning')}</p>
-   <div className="table-card">
-    <table><thead><tr><th>{t('Date')}</th><th>{t('Photos')}</th><th>Instagram</th></tr></thead>
-    <tbody>{data.records.map(r=><tr key={r.draftId}><td>{new Date(r.at).toLocaleString()}</td><td>{r.photos}</td><td>@{r.username} · {r.mediaId}</td></tr>)}</tbody></table>
-   </div>
+   {data.records.length===0
+    ? <div className="empty history-empty"><PostcardArt kind="empty" /></div>
+    : <div className="table-card">
+     <table><thead><tr><th>{t('Date')}</th><th>{t('Photos')}</th><th>Instagram</th></tr></thead>
+     <tbody>{data.records.map(r=><tr key={r.draftId}><td>{new Date(r.at).toLocaleString()}</td><td>{r.photos}</td><td>@{r.username} · {r.mediaId}</td></tr>)}</tbody></table>
+    </div>}
   </>}
  </section>;
 }
