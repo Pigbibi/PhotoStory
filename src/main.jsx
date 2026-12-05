@@ -1,4 +1,5 @@
 import History from './History.jsx';
+import PostcardArt from './postcard-art.jsx';
 import {Publishing, nextOwnerWindow} from './Publishing.jsx';
 import {LANGUAGES,localizedDraftText} from './i18n-core.mjs';
 import {I18nProvider,useI18n} from "./i18n.jsx";
@@ -295,11 +296,13 @@ function App() {
         )}
         {window.location.pathname !== "/" ? (
           <section className="empty">
+            <PostcardArt kind="empty" />
             <h1>{t("没有这个页面")}</h1>
             <a className="button secondary" href="/">{t("返回首页")}</a>
           </section>
         ) : outage ? (
           <section className="empty" role="alert">
+            <PostcardArt kind="outage" />
             <h1>{t(OUTAGE_MESSAGE)}</h1>
             <p>{t("草稿没有改变，也没有发布任何内容。")}</p>
             <button type="button" className="button secondary" onClick={load}>{t("重试")}</button>
@@ -307,7 +310,9 @@ function App() {
         ) : view === "history" && session?.user && !demo ? <History api={api}/> : view === "settings" ? (
           <Settings session={session} notify={setMessage} />
         ) : !sessionLoaded && !demo ? (
-          <div className="empty" role="status" aria-busy="true" />
+          <div className="empty" role="status" aria-busy="true">
+            <PostcardArt kind="loading" />
+          </div>
         ) : !session?.user && !demo ? (
           <section className="welcome">
             <div className="welcome-copy">
@@ -377,6 +382,7 @@ function App() {
               />
             ) : (
               <div className="empty">
+                <PostcardArt kind="empty" />
                 <h2>
                   {t(viewOf(view)?.emptyTitle || "")}
                 </h2>
