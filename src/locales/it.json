@@ -255,6 +255,8 @@
   "Published records remain after Instagram deletion or temporary image cleanup.": "Published records remain after Instagram deletion or temporary image cleanup.",
   "History totals": "{posts} posts · {photos} published photos · {unique} unique source photos",
   "History coverage warning": "Covers PhotoStory publications only. Older Instagram posts have not been matched to OneDrive yet; do not rely on this counter for whole-library duplicate protection.",
+  "Open post published {date} by @{username}": "Apri il post del {date} di @{username}",
+  "Cover photo of the post published on {date}": "Foto di copertina del post del {date}",
   "Date": "Data",
   "Photos": "Foto",
   "Read Instagram history page": "Leggi la prossima pagina Instagram",
