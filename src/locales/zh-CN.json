@@ -255,6 +255,8 @@
   "Published records remain after Instagram deletion or temporary image cleanup.": "Instagram 删除帖子或临时图片清理后，历史发布记录仍保留。",
   "History totals": "{posts} 篇帖子 · 发布 {photos} 张照片 · {unique} 张不同来源照片",
   "History coverage warning": "目前仅覆盖 PhotoStory 发布的照片。以前的 Instagram 帖子尚未与 OneDrive 匹配，不能仅凭此统计认定全相册已完成发布去重。",
+  "Open post published {date} by @{username}": "打开 {date} 由 @{username} 发布的帖子",
+  "Cover photo of the post published on {date}": "{date} 发布的帖子封面照片",
   "Date": "日期",
   "Photos": "照片数量",
   "Read Instagram history page": "读取下一页 Instagram 历史",

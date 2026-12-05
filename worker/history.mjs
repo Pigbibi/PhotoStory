@@ -48,7 +48,8 @@ export async function summary(e){
  try{const a=await publishingAccount(e);const h=await get(e,'instagram-history:'+a.userId);matching=matchingView(await matchState(e,a));if(h){const records=await annotateRecords(e,h.records);instagram={posts:records.length,photos:records.reduce((n,p)=>n+p.photos,0),complete:!h.after,checkedAt:h.checkedAt,matchCoverage:matchCoverage(records,matching),matching};}}catch{}
  return {...totals,instagram,uniquePhotos:unique.n,historyCoverage:'photostory_only',records:rows.results.map(r=>{
   const b=JSON.parse(r.body);
-  return {draftId:r.draft_id,username:b.username,at:b.touched||r.created,photos:b.photos.length,mediaId:b.mediaId};
+  const cover=Array.isArray(b.photos)&&b.photos[0]&&typeof b.photos[0].id==='string'?b.photos[0].id:null;
+  return {draftId:r.draft_id,username:b.username,at:b.touched||r.created,photos:b.photos.length,mediaId:b.mediaId,coverPhotoId:cover};
  })};
 }
 

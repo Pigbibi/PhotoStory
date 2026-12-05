@@ -255,6 +255,8 @@
   "Published records remain after Instagram deletion or temporary image cleanup.": "Published records remain after Instagram deletion or temporary image cleanup.",
   "History totals": "{posts} posts · {photos} published photos · {unique} unique source photos",
   "History coverage warning": "Covers PhotoStory publications only. Older Instagram posts have not been matched to OneDrive yet; do not rely on this counter for whole-library duplicate protection.",
+  "Open post published {date} by @{username}": "{date} को @{username} द्वारा प्रकाशित पोस्ट खोलें",
+  "Cover photo of the post published on {date}": "{date} को प्रकाशित पोस्ट का कवर फ़ोटो",
   "Date": "तारीख",
   "Photos": "फ़ोटो",
   "Read Instagram history page": "Instagram इतिहास का अगला पृष्ठ पढ़ें",

@@ -202,6 +202,15 @@ function App() {
       setBusy(false);
     }
   };
+  const openHistoryDraft = (id) => {
+    const draft = drafts.find((d) => d.id === id);
+    if (!draft) {
+      setMessage("操作没有完成。请检查连接状态；未自动重试。");
+      return;
+    }
+    setView(draft.status === "trash" ? "trash" : draft.status === "approved" ? "queue" : "review");
+    setSelected(id);
+  };
   const filtered = drafts.filter((d) => inView(d, view)),
     current = currentDraft(filtered, selected),
     outage = showOutage({ loadFailed, demo, drafts, view });
@@ -307,7 +316,7 @@ function App() {
             <p>{t("草稿没有改变，也没有发布任何内容。")}</p>
             <button type="button" className="button secondary" onClick={load}>{t("重试")}</button>
           </section>
-        ) : view === "history" && session?.user && !demo ? <History api={api}/> : view === "settings" ? (
+        ) : view === "history" && session?.user && !demo ? <History api={api} onOpenDraft={openHistoryDraft}/> : view === "settings" ? (
           <Settings session={session} notify={setMessage} />
         ) : !sessionLoaded && !demo ? (
           <div className="empty" role="status" aria-busy="true">
