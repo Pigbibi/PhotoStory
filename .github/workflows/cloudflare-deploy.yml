@@ -34,3 +34,20 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_WRANGLER_CONFIG: ${{ secrets.CLOUDFLARE_WRANGLER_CONFIG }}
+
+  verify:
+    needs: deploy
+    if: ${{ !inputs.dry_run }}
+    uses: CodeGovernanceLab/CloudDeployKit/.github/workflows/live-readonly-verify.yml@91499edfc6672416d952e2af462f6d00a489f2d3
+    permissions:
+      contents: read
+    with:
+      kit_ref: 91499edfc6672416d952e2af462f6d00a489f2d3
+      environment: web-production
+      base_url: ${{ vars.PHOTOSTORY_URL }}
+      pages_json: '[{"path":"/","selector":"#root"}]'
+      write_guard_path: /api/jobs
+      ttl_seconds: 300
+      upload_screenshots: false
+    secrets:
+      VERIFY_SESSION_SECRET: ${{ secrets.VERIFY_SESSION_SECRET }}
