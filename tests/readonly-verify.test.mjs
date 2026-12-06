@@ -150,7 +150,7 @@ test("__readonly_verify fails closed on missing/short secret, bad signature, exp
   const invalidTokens = [
     "malformed-token",
     "a.b.c",
-    `${validToken.slice(0, -1)}${validToken.endsWith("A") ? "B" : "A"}`,
+    `${validToken.slice(0, -4)}${validToken.at(-4) === "A" ? "B" : "A"}${validToken.slice(-3)}`,
     await signToken(validPayload(), "different-secret-at-least-16-bytes"),
     await signToken(validPayload({ exp: now - 1 })),
     await signToken(validPayload({ iat: now + 120, exp: now + 300 })),
