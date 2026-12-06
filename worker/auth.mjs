@@ -1,13 +1,21 @@
 import {digest} from './digest.mjs';
 
 export const cookieName = "__Host-photostory";
+export const readonlyVerifyCookieName = "__readonly_verify";
+const READONLY_VERIFY_MAX_TTL_SECONDS = 600;
 export const random = () => crypto.randomUUID() + crypto.randomUUID();
 export const cookie = (name, value, age) =>
   `${name}=${value}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${age}`;
-export const cookies = (r) =>
-  Object.fromEntries(
-    (r.headers.get("Cookie") || "").split(";").map((v) => v.trim().split("=")),
-  );
+export const cookies = (r) => {
+  const out = {};
+  for (const part of (r.headers.get("Cookie") || "").split(";")) {
+    const idx = part.indexOf("=");
+    if (idx <= 0) continue;
+    const name = part.slice(0, idx).trim();
+    if (name) out[name] = part.slice(idx + 1).trim();
+  }
+  return out;
+};
 export const configured = (e) =>
   Boolean(
     e.GITHUB_CLIENT_ID && e.GITHUB_CLIENT_SECRET && e.ALLOWED_GITHUB_USERS,
@@ -45,11 +53,63 @@ export function allowed(e, login) {
     .map((x) => x.trim())
     .includes(String(login).toLowerCase());
 }
+function decodeBase64Url(value) {
+  if (typeof value !== "string" || !/^[A-Za-z0-9_-]+$/.test(value)) return null;
+  const padded = value.replaceAll("-", "+").replaceAll("_", "/") + "=".repeat((4 - (value.length % 4)) % 4);
+  try {
+    return Uint8Array.from(atob(padded), (c) => c.charCodeAt(0));
+  } catch {
+    return null;
+  }
+}
+
+export async function readonlyVerifySession(r, e) {
+  const secret = String(e?.VERIFY_SESSION_SECRET || "").trim();
+  const keyBytes = new TextEncoder().encode(secret);
+  if (keyBytes.byteLength < 16) return null;
+  const raw = cookies(r)[readonlyVerifyCookieName];
+  if (!raw) return null;
+  const dot = raw.indexOf(".");
+  if (dot <= 0 || dot !== raw.lastIndexOf(".") || dot >= raw.length - 1) return null;
+  const body = raw.slice(0, dot);
+  const sigBytes = decodeBase64Url(raw.slice(dot + 1));
+  const bodyBytes = decodeBase64Url(body);
+  if (!sigBytes || !bodyBytes) return null;
+  const key = await crypto.subtle.importKey(
+    "raw",
+    keyBytes,
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["verify"],
+  );
+  const valid = await crypto.subtle.verify("HMAC", key, sigBytes, new TextEncoder().encode(body));
+  if (!valid) return null;
+  let payload;
+  try {
+    payload = JSON.parse(new TextDecoder().decode(bodyBytes));
+  } catch {
+    return null;
+  }
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return null;
+  if (payload.iss !== "cloud-deploy-kit" || payload.role !== "readonly_verify") return null;
+  const { iat, exp, aud } = payload;
+  if (!Number.isInteger(iat) || !Number.isInteger(exp)) return null;
+  const now = Math.floor(Date.now() / 1000);
+  if (iat > now + 60 || exp <= now || exp - iat <= 0 || exp - iat > READONLY_VERIFY_MAX_TTL_SECONDS) {
+    return null;
+  }
+  const expectedAud = new URL(r.url).origin.replace(/\/$/, "");
+  if (typeof aud !== "string" || aud.replace(/\/$/, "") !== expectedAud) return null;
+  return { login: "readonly-verify", readonlyVerify: true };
+}
+
 export async function session(r, e) {
   const token = cookies(r)[cookieName];
-  if (!token || !e.DB) return null;
-  const s = await get(e, "session:" + (await hash(token)));
-  return s && allowed(e, s.login) ? s : null;
+  if (token && e.DB) {
+    const s = await get(e, "session:" + (await hash(token)));
+    if (s && allowed(e, s.login)) return s;
+  }
+  return readonlyVerifySession(r, e);
 }
 export function redirect(location, values = []) {
   const h = new Headers({ Location: location });
