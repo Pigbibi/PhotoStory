@@ -19,7 +19,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Scan added commits
-        uses: CodeGovernanceLab/PrGovernance/pr-governance@b6cbae3455ab062d4c32e4052e527fced01fe9c5
+        uses: CodeGovernanceLab/PrGovernance/pr-governance@2e924cee84e3c9495d800bf9f4c34ae68765b468
         with:
           mode: scan
 
