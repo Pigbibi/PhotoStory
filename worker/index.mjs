@@ -326,14 +326,17 @@ async function route(r, e) {
     p = u.pathname;
   if (p === "/api/session") {
     const s = await auth.session(r, e);
-    const automation = s ? await auth.get(e, "automation") : null;
+    const hasDb = Boolean(s && e.DB);
+    const automation = hasDb ? await auth.get(e, "automation") : null;
+    const instagramStatus = hasDb ? await instagram.status(e) : undefined;
     return json({
       user: s ? { login: s.login } : null,
+      readonlyVerify: Boolean(s?.readonlyVerify),
       githubConfigured: auth.configured(e),
       microsoftConfigured: auth.msConfigured(e),
-      onedriveConnected: s ? Boolean(await auth.get(e, "microsoft")) : false,
-      publishingIssue: s ? await publishing.issue(e) : undefined,
-      publishingEnabled: s ? (await instagram.status(e)).connected : false,
+      onedriveConnected: hasDb ? Boolean(await auth.get(e, "microsoft")) : false,
+      publishingIssue: hasDb ? await publishing.issue(e) : undefined,
+      publishingEnabled: instagramStatus ? instagramStatus.connected : false,
       publishingSchedule: s ? {
         publishMode: automation?.publishMode || 'manual',
         reviewMode: automation?.reviewMode || 'manual',
@@ -341,7 +344,7 @@ async function route(r, e) {
         weekday: automation?.autoPublishWeekday ?? null,
         hour: automation?.autoPublishHour ?? null,
       } : undefined,
-      instagram: s ? await instagram.status(e) : undefined,
+      instagram: instagramStatus,
       captionLanguage: s ? (e.AI_CAPTION_LANGUAGE||"en") : undefined,
     });
   }
@@ -360,6 +363,13 @@ async function route(r, e) {
     const user = await auth.session(r, e);
     if (!user) return failure("unauthorized", 401);
     if (
+      user.readonlyVerify &&
+      !(p === "/auth/logout" && r.method === "POST") &&
+      (!["GET", "HEAD"].includes(r.method) || p.startsWith("/auth/"))
+    ) {
+      return failure("readonly_verify_forbidden", 403);
+    }
+    if (
       !["GET", "HEAD"].includes(r.method) &&
       r.headers.get("Origin") !== u.origin
     )
@@ -367,16 +377,14 @@ async function route(r, e) {
     if(p==="/auth/instagram/start"&&r.method==="GET")return instagram.start(r,e);
     if(p==="/auth/instagram/callback"&&r.method==="GET")return instagram.finish(r,e);
     if (p === "/auth/logout" && r.method === "POST") {
-      await auth.remove(
-        e,
-        "session:" + (await auth.hash(auth.cookies(r)[auth.cookieName])),
-      );
-      return new Response("{}", {
-        headers: {
-          "Set-Cookie": auth.cookie(auth.cookieName, "", 0),
-          "Content-Type": "application/json",
-        },
-      });
+      const sid = auth.cookies(r)[auth.cookieName];
+      if (sid && e.DB) {
+        await auth.remove(e, "session:" + (await auth.hash(sid)));
+      }
+      const headers = new Headers({ "Content-Type": "application/json" });
+      headers.append("Set-Cookie", auth.cookie(auth.cookieName, "", 0));
+      headers.append("Set-Cookie", auth.cookie(auth.readonlyVerifyCookieName, "", 0));
+      return new Response("{}", { headers });
     }
     if (p === "/auth/microsoft/start" && r.method === "GET")
       return auth.microsoftStart(r, e, user);
