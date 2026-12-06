@@ -247,7 +247,7 @@
   "图片存储暂不可用，请检查 R2 连接。": "Archiviazione non disponibile. Controlla la connessione R2.",
   "Instagram authorization needs attention": "L’autorizzazione Instagram richiede attenzione. Completa la verifica Meta e controlla i permessi. I tentativi automatici sono bloccati.",
   "Instagram publication needs attention": "La pubblicazione Instagram richiede attenzione. Controlla l’account prima di continuare; i tentativi automatici sono bloccati.",
-  "Publication failure details": "Registrato {time} · Errore {code}",
+  "Publication failure details": "Pubblicazione non riuscita ({time}).",
   "Resume after account verification": "Riprendi dopo la verifica dell’account",
   "From a start date": "Da una data",
   "Photo preselection explanation": "Le raffiche simili vengono filtrate localmente. Solo le foto inviate all’IA contano nel limite; si conservano altri angoli. La foto meglio valutata apre il post.",
@@ -255,6 +255,8 @@
   "Published records remain after Instagram deletion or temporary image cleanup.": "Published records remain after Instagram deletion or temporary image cleanup.",
   "History totals": "{posts} posts · {photos} published photos · {unique} unique source photos",
   "History coverage warning": "Covers PhotoStory publications only. Older Instagram posts have not been matched to OneDrive yet; do not rely on this counter for whole-library duplicate protection.",
+  "Open post published {date} by @{username}": "Apri il post del {date} di @{username}",
+  "Cover photo of the post published on {date}": "Foto di copertina del post del {date}",
   "Date": "Data",
   "Photos": "Foto",
   "Read Instagram history page": "Leggi la prossima pagina Instagram",
@@ -313,5 +315,10 @@
   "重试": "Riprova",
   "没有这个页面": "Pagina non trovata",
   "返回首页": "Torna alla home",
-  "草稿没有改变，也没有发布任何内容。": "Le bozze non sono cambiate e non è stato pubblicato nulla."
+  "草稿没有改变，也没有发布任何内容。": "Le bozze non sono cambiate e non è stato pubblicato nulla.",
+  "发布前逐张看一遍：人物、隐私、位置和文案。AI 可能漏看。": "Prima di pubblicare, controlla ogni foto: persone, privacy, luogo e didascalia. L’IA può tralasciare qualcosa.",
+  "完整照片": "Foto intera",
+  "裁满 {aspect}": "Riempi {aspect}",
+  "界面与语言": "Aspetto e lingua",
+  "语言": "Lingua"
 }

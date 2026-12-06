@@ -1,8 +1,9 @@
 import History from './History.jsx';
+import PostcardArt from './postcard-art.jsx';
 import {Publishing, nextOwnerWindow} from './Publishing.jsx';
-import {localizedDraftText} from './i18n-core.mjs';
-import {I18nProvider,LanguageSwitcher,useI18n} from "./i18n.jsx";
-import {ThemeProvider,ThemeSwitcher} from "./theme.jsx";
+import {LANGUAGES,localizedDraftText} from './i18n-core.mjs';
+import {I18nProvider,useI18n} from "./i18n.jsx";
+import {ThemeProvider,useTheme} from "./theme.jsx";
 import React, { lazy, Suspense, useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { reviewDraft } from "../worker/review.mjs";
@@ -59,6 +60,62 @@ async function api(path, method = "GET", body) {
   if (!r.ok)
     throw new Error(errors[data.error] || "操作未完成，请检查设置后重试。");
   return data;
+}
+const THEME_LABELS={system:'跟随系统',light:'浅色',dark:'深色'};
+// One quiet pill for both preferences: the visible summary names the current
+// language and theme, and the popover keeps the same stored choices.
+function PreferencesMenu() {
+  const {theme,setTheme}=useTheme();
+  const {locale,setLocale,t}=useI18n();
+  const [open,setOpen]=useState(false);
+  const box=useRef(null);
+  useEffect(()=>{
+    if(!open) return;
+    const dismiss=event=>{if(!box.current?.contains(event.target))setOpen(false);};
+    const escape=event=>{
+      if(event.key!=='Escape') return;
+      setOpen(false);
+      box.current?.querySelector('.prefs-pill')?.focus();
+    };
+    document.addEventListener('pointerdown',dismiss);
+    document.addEventListener('keydown',escape);
+    return ()=>{document.removeEventListener('pointerdown',dismiss);document.removeEventListener('keydown',escape);};
+  },[open]);
+  return <div className="prefs" ref={box}>
+    <button
+      type="button"
+      className="prefs-pill"
+      aria-haspopup="true"
+      aria-expanded={open}
+      aria-controls={open?"preferences-menu":undefined}
+      onClick={()=>setOpen(value=>!value)}
+    >
+      <span className="prefs-globe" aria-hidden="true">🌐</span>
+      <span className="prefs-summary">{LANGUAGES[locale]}</span>
+      <span className="prefs-dot" aria-hidden="true">·</span>
+      <span className="prefs-summary">{t(THEME_LABELS[theme]||THEME_LABELS.system)}</span>
+    </button>
+    {open && <div className="prefs-menu" id="preferences-menu" role="group" aria-label={t("界面与语言")}>
+      <fieldset className="prefs-group">
+        <legend>{t("语言")}</legend>
+        <div className="prefs-language">
+          {Object.entries(LANGUAGES).map(([code,name])=><label key={code} className="prefs-option">
+            <input type="radio" name="photostory-language" value={code} checked={locale===code} onChange={()=>setLocale(code)} />
+            <span lang={code}>{name}</span>
+          </label>)}
+        </div>
+      </fieldset>
+      <fieldset className="prefs-group">
+        <legend>{t("界面主题")}</legend>
+        <div className="prefs-theme">
+          {Object.entries(THEME_LABELS).map(([value,label])=><label key={value} className="prefs-option">
+            <input type="radio" name="photostory-theme" value={value} checked={theme===value} onChange={()=>setTheme(value)} />
+            <span>{t(label)}</span>
+          </label>)}
+        </div>
+      </fieldset>
+    </div>}
+  </div>;
 }
 function App() {
   const {t,locale,date}=useI18n();
@@ -145,6 +202,15 @@ function App() {
       setBusy(false);
     }
   };
+  const openHistoryDraft = (id) => {
+    const draft = drafts.find((d) => d.id === id);
+    if (!draft) {
+      setMessage("操作没有完成。请检查连接状态；未自动重试。");
+      return;
+    }
+    setView(draft.status === "trash" ? "trash" : draft.status === "approved" ? "queue" : "review");
+    setSelected(id);
+  };
   const filtered = drafts.filter((d) => inView(d, view)),
     current = currentDraft(filtered, selected),
     outage = showOutage({ loadFailed, demo, drafts, view });
@@ -194,12 +260,11 @@ function App() {
           </nav>
         )}
         <div className="header-controls">
-          <ThemeSwitcher />
-          <LanguageSwitcher />
+          <PreferencesMenu />
         </div>
         <div className="identity">
           {demo ? (
-            <button onClick={leaveDemo}>{t("退出演示")}</button>
+            <button className="quiet-pill" onClick={leaveDemo}>{t("退出演示")}</button>
           ) : session?.user ? (
             <button
               onClick={async () => {
@@ -235,24 +300,28 @@ function App() {
         {message && !outage && (
           <div className="notice" role="status">
             {t(message)}
-            <button aria-label={t("关闭提示")} onClick={() => setMessage("")}>{t("关闭")}</button>
+            <button type="button" className="notice-close" aria-label={t("关闭提示")} onClick={() => setMessage("")}>{t("关闭")}</button>
           </div>
         )}
         {window.location.pathname !== "/" ? (
           <section className="empty">
+            <PostcardArt kind="empty" />
             <h1>{t("没有这个页面")}</h1>
             <a className="button secondary" href="/">{t("返回首页")}</a>
           </section>
         ) : outage ? (
           <section className="empty" role="alert">
+            <PostcardArt kind="outage" />
             <h1>{t(OUTAGE_MESSAGE)}</h1>
             <p>{t("草稿没有改变，也没有发布任何内容。")}</p>
             <button type="button" className="button secondary" onClick={load}>{t("重试")}</button>
           </section>
-        ) : view === "history" && session?.user && !demo ? <History api={api}/> : view === "settings" ? (
+        ) : view === "history" && session?.user && !demo ? <History api={api} onOpenDraft={openHistoryDraft}/> : view === "settings" ? (
           <Settings session={session} notify={setMessage} />
         ) : !sessionLoaded && !demo ? (
-          <div className="empty" role="status" aria-busy="true" />
+          <div className="empty" role="status" aria-busy="true">
+            <PostcardArt kind="loading" />
+          </div>
         ) : !session?.user && !demo ? (
           <section className="welcome">
             <div className="welcome-copy">
@@ -322,6 +391,7 @@ function App() {
               />
             ) : (
               <div className="empty">
+                <PostcardArt kind="empty" />
                 <h2>
                   {t(viewOf(view)?.emptyTitle || "")}
                 </h2>
@@ -342,6 +412,7 @@ function App() {
                   className={
                     "draft-row " + (d.id === current?.id ? "selected" : "")
                   }
+                  aria-pressed={d.id === current?.id}
                   onClick={() => setSelected(d.id)}
                 >
                   <img
@@ -445,6 +516,7 @@ function Editor({ draft, relatedDrafts=[], demo, busy, update, onPublication, pu
   const content=({publication,...value})=>value;
   const dirty = JSON.stringify(content(form)) !== JSON.stringify(content(draft)),
     photo = form.photos[index] || form.photos[0],
+    currentFrame = photoFrame(photo.frame),
     mainFrame = frameStyle(form.aspect,photo.frame);
   // Review receipts name photo IDs; positions change when the owner reorders.
   // Display recorded concerns only. Do not infer risk from an alt or caption.
@@ -473,7 +545,22 @@ function Editor({ draft, relatedDrafts=[], demo, busy, update, onPublication, pu
       <section className="canvas" aria-label={t("照片预览")}>
         <div className="loupe-bar">
           <span className="loupe-frame">{String(index + 1).padStart(2, "0")} / {String(form.photos.length).padStart(2, "0")}</span>
-          <span className="loupe-aspect">{form.aspect || "4:5"}</span>
+          <div className="framing-toggle" role="group" aria-label={t("整组构图")}>
+            <button
+              type="button"
+              className={currentFrame.mode === "fit" ? "is-active" : ""}
+              aria-pressed={currentFrame.mode === "fit"}
+              disabled={draft.status === "trash" || busy}
+              onClick={() => setFrame({mode:"fit"})}
+            >{t("完整照片")}</button>
+            <button
+              type="button"
+              className={currentFrame.mode === "crop" ? "is-active" : ""}
+              aria-pressed={currentFrame.mode === "crop"}
+              disabled={draft.status === "trash" || busy}
+              onClick={() => setFrame({mode:"crop"})}
+            >{t("裁满 {aspect}",{aspect:form.aspect || "4:5"})}</button>
+          </div>
         </div>
         <div className="mat">
           <img
@@ -516,13 +603,13 @@ function Editor({ draft, relatedDrafts=[], demo, busy, update, onPublication, pu
             <label>{t("统一尺寸")}<select value={form.aspect||'4:5'} onChange={e=>set('aspect',e.target.value)}>
               {aspects.map(value=><option key={value} value={value}>{t(ASPECT_LABELS[value]||value)}</option>)}
             </select></label>
-            <label>{t("当前照片")}<select value={photoFrame(photo.frame).mode} onChange={e=>setFrame({mode:e.target.value})}>
+            <label>{t("当前照片")}<select value={currentFrame.mode} onChange={e=>setFrame({mode:e.target.value})}>
               <option value="fit">{t("完整保留 · 白色留边")}</option><option value="crop">{t("裁剪填满")}</option>
             </select></label>
           </div>
-          {photoFrame(photo.frame).mode==='crop' && <div className="date-fields">
-            <label>{t("水平位置")}<input dir="ltr" type="range" min="0" max="100" value={photoFrame(photo.frame).x} onChange={e=>setFrame({x:Number(e.target.value)})}/></label>
-            <label>{t("垂直位置")}<input dir="ltr" type="range" min="0" max="100" value={photoFrame(photo.frame).y} onChange={e=>setFrame({y:Number(e.target.value)})}/></label>
+          {currentFrame.mode==='crop' && <div className="date-fields">
+            <label>{t("水平位置")}<input dir="ltr" type="range" min="0" max="100" value={currentFrame.x} onChange={e=>setFrame({x:Number(e.target.value)})}/></label>
+            <label>{t("垂直位置")}<input dir="ltr" type="range" min="0" max="100" value={currentFrame.y} onChange={e=>setFrame({y:Number(e.target.value)})}/></label>
           </div>}
           <p className="muted">{t("同一篇使用统一画布。逐张检查裁剪后的主体；留边模式保留完整画面。这里只保存构图参数和预览，正式发布图仍需从 OneDrive 原图生成。")}</p>
         </fieldset>
@@ -544,11 +631,7 @@ function Editor({ draft, relatedDrafts=[], demo, busy, update, onPublication, pu
           >{t("移出这篇")}</button>
         </div>}
         </details>
-        <p className="muted">
-          {demo
-            ? t("AI 生成的示例照片，尚未连接 OneDrive。")
-            : t("照片为私有预览。原始文件保留在 OneDrive。")}
-        </p>
+        {!demo && <p className="muted">{t("照片为私有预览。原始文件保留在 OneDrive。")}</p>}
         <p className="selection-reason">{localizedDraftText(form,'reason',locale)}</p>
       </section>
       <section className="editor" aria-label={t("帖子编辑")}>
@@ -603,10 +686,7 @@ function Editor({ draft, relatedDrafts=[], demo, busy, update, onPublication, pu
             {draft.crossReview?.status==='checked' && draft.crossReview.captionGrounded===null && <p className="review-warning" role="alert">{t("文案修改后尚未重新核对，请人工检查地点和事实。")}</p>}
           </div>
         )}
-        <div className="approval-note">
-          <strong>{t("发布前，请看每一张照片。")}</strong>
-          <p>{t("检查人物、私人信息、地点和文案。AI 可能漏判，批准仍需要你的判断。")}</p>
-        </div>
+        <p className="approval-line">{t("发布前逐张看一遍：人物、隐私、位置和文案。AI 可能漏看。")}</p>
         <div className="decision-group">
           <button
             className="button primary approve"
@@ -630,7 +710,7 @@ function Editor({ draft, relatedDrafts=[], demo, busy, update, onPublication, pu
             )}
             {!rejecting && (
               <button
-                className="button danger"
+                className="quiet-action"
                 disabled={busy || dirty}
                 onClick={() => setRejecting(true)}
               >{t("不采用，移入回收站")}</button>
@@ -642,11 +722,6 @@ function Editor({ draft, relatedDrafts=[], demo, busy, update, onPublication, pu
           <p className="muted">{t('从已批准原图生成统一 1080px 宽 JPEG，不保留 GPS；同时附上文案。')}</p>
         </>}
         {exportError&&<p role="alert">{t('导出失败：请确认批准、原图格式和版本；单张最多 25 MB，且清晰度足够。')}</p>}
-        <p className="muted bottom-note">
-          {dirty
-            ? t("请先保存修改，再批准这个版本。修改已批准的内容会重新进入待审核。")
-            : t("批准后进入队列，连接 Instagram 后才能发布。")}
-        </p>
         {rejecting && <div className="approval-note">
           <label>{t('不采用原因')}<select value={feedbackCategory} onChange={e=>setFeedbackCategory(e.target.value)}><option value="">{t('请选择原因')}</option>{Object.entries(feedbackLabelsFor()).map(([value,label])=><option key={value} value={value}>{t(label)}</option>)}</select></label>
           <label>{t('补充说明（可选）')}<textarea value={feedbackNote} maxLength={400} rows={3} onChange={e=>setFeedbackNote(e.target.value)}/></label>
@@ -860,7 +935,7 @@ function Settings({ session, notify }) {
                     {j.analysisLimit && t(" · 本次分析 {done} / {total} 张",{done:j.progress.analyzed||0,total:j.analysisLimit})}
                     {j.status==='pending' && backlogPaused && t(' · 待审核已达阈值，暂停后续批次')}
                   </p>}
-                  {j.status==='failed' && j.failure?.code && <p className="job-progress" role="alert">{t("处理失败，未自动重试")} · {j.failure.code}</p>}
+                  {j.status==='failed' && <p className="job-progress" role="alert">{t("处理失败，未自动重试")}</p>}
                   {["pending","running"].includes(j.status) && (
                     <button className="text-button" disabled={j.stopRequested} onClick={()=>stopJob(j.id)}>
                       {j.stopRequested ? t("本批结束后停止") : t("停止后续批次")}

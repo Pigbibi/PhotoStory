@@ -247,7 +247,7 @@
   "图片存储暂不可用，请检查 R2 连接。": "التخزين غير متاح. تحقق من اتصال R2.",
   "Instagram authorization needs attention": "يتطلب تفويض Instagram انتباهك. أكمل التحقق من حساب Meta وافحص الأذونات. تم حظر إعادة المحاولة التلقائية.",
   "Instagram publication needs attention": "يتطلب النشر على Instagram انتباهك. تحقق من الحساب قبل المتابعة؛ تم حظر إعادة المحاولة التلقائية.",
-  "Publication failure details": "سُجّل في {time} · الخطأ {code}",
+  "Publication failure details": "فشل النشر ({time}).",
   "Resume after account verification": "المتابعة بعد التحقق من الحساب",
   "From a start date": "من تاريخ محدد",
   "Photo preselection explanation": "تُفرز اللقطات المتشابهة محلياً. تُحتسب الصور المرسلة للذكاء الاصطناعي فقط، مع الاحتفاظ الحذر بالزوايا المختلفة. تتصدر الصورة الأعلى تقييماً المنشور.",
@@ -255,6 +255,8 @@
   "Published records remain after Instagram deletion or temporary image cleanup.": "Published records remain after Instagram deletion or temporary image cleanup.",
   "History totals": "{posts} posts · {photos} published photos · {unique} unique source photos",
   "History coverage warning": "Covers PhotoStory publications only. Older Instagram posts have not been matched to OneDrive yet; do not rely on this counter for whole-library duplicate protection.",
+  "Open post published {date} by @{username}": "افتح المنشور المنشور في {date} بواسطة @{username}",
+  "Cover photo of the post published on {date}": "صورة غلاف المنشور المنشور في {date}",
   "Date": "التاريخ",
   "Photos": "الصور",
   "Read Instagram history page": "قراءة الصفحة التالية من سجل Instagram",
@@ -313,5 +315,10 @@
   "重试": "إعادة المحاولة",
   "没有这个页面": "الصفحة غير موجودة",
   "返回首页": "العودة إلى الرئيسية",
-  "草稿没有改变，也没有发布任何内容。": "لم تتغير مسوداتك ولم يُنشر أي شيء."
+  "草稿没有改变，也没有发布任何内容。": "لم تتغير مسوداتك ولم يُنشر أي شيء.",
+  "发布前逐张看一遍：人物、隐私、位置和文案。AI 可能漏看。": "قبل النشر، راجع كل صورة: الأشخاص والخصوصية والموقع والنص. قد يفوّت الذكاء الاصطناعي بعض الأمور.",
+  "完整照片": "الصورة كاملة",
+  "裁满 {aspect}": "ملء {aspect}",
+  "界面与语言": "المظهر واللغة",
+  "语言": "اللغة"
 }

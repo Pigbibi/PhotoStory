@@ -247,7 +247,7 @@
   "图片存储暂不可用，请检查 R2 连接。": "Almacenamiento no disponible. Revisa la conexión R2.",
   "Instagram authorization needs attention": "La autorización de Instagram requiere atención. Completa la verificación de Meta y comprueba los permisos. Los reintentos automáticos están bloqueados.",
   "Instagram publication needs attention": "La publicación en Instagram requiere atención. Comprueba la cuenta antes de continuar; los reintentos automáticos están bloqueados.",
-  "Publication failure details": "Registrado {time} · Error {code}",
+  "Publication failure details": "Error al publicar ({time}).",
   "Resume after account verification": "Reanudar tras verificar la cuenta",
   "From a start date": "Desde una fecha",
   "Photo preselection explanation": "Las ráfagas similares se filtran localmente. Solo las fotos enviadas a la IA cuentan para el límite; se conservan otros ángulos. La mejor valorada abre la publicación.",
@@ -255,6 +255,8 @@
   "Published records remain after Instagram deletion or temporary image cleanup.": "Published records remain after Instagram deletion or temporary image cleanup.",
   "History totals": "{posts} posts · {photos} published photos · {unique} unique source photos",
   "History coverage warning": "Covers PhotoStory publications only. Older Instagram posts have not been matched to OneDrive yet; do not rely on this counter for whole-library duplicate protection.",
+  "Open post published {date} by @{username}": "Abrir la publicación del {date} de @{username}",
+  "Cover photo of the post published on {date}": "Foto de portada de la publicación del {date}",
   "Date": "Fecha",
   "Photos": "Fotos",
   "Read Instagram history page": "Leer la siguiente página de Instagram",
@@ -313,5 +315,10 @@
   "重试": "Reintentar",
   "没有这个页面": "Página no encontrada",
   "返回首页": "Volver al inicio",
-  "草稿没有改变，也没有发布任何内容。": "Tus borradores no han cambiado y no se ha publicado nada."
+  "草稿没有改变，也没有发布任何内容。": "Tus borradores no han cambiado y no se ha publicado nada.",
+  "发布前逐张看一遍：人物、隐私、位置和文案。AI 可能漏看。": "Antes de publicar, revisa cada foto: personas, privacidad, ubicación y texto. La IA puede pasar algo por alto.",
+  "完整照片": "Foto completa",
+  "裁满 {aspect}": "Rellenar {aspect}",
+  "界面与语言": "Apariencia e idioma",
+  "语言": "Idioma"
 }

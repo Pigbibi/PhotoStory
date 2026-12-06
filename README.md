@@ -157,6 +157,35 @@ history, source file, frontend variable, issue, screenshot, or chat.
 | `AI_TASK_GATEWAY_URL`, `PHOTOSTORY_NATIVE_BINDING` | Optional GitHub Actions variable / Secret | Generic OIDC Task Gateway origin, audience and stage routes |
 | `PHOTOSTORY_SCREEN_BINDING` | Optional GitHub Actions Secret | Configure asynchronous screen routing and rule-based manual drafts for a batch job |
 
+For manual Worker deployment from GitHub Actions, create the `web-production`
+environment and add three environment secrets: `CLOUDFLARE_ACCOUNT_ID`,
+`CLOUDFLARE_API_TOKEN`, and `CLOUDFLARE_WRANGLER_CONFIG`. Use one API token for
+this site, restrict its account resources to the intended Cloudflare account,
+and start with only `Account / Workers Scripts / Edit`.
+
+The configuration secret must contain the complete `wrangler.local.jsonc`,
+including `DB`, `MEDIA_BUCKET`, `AUTH_LIMITER`, `ASSETS`, and the six storage and
+screen-resume variables used by the production deployment. Keep OAuth secrets,
+session secrets, Microsoft and Instagram client secrets, and the screen-resume
+private key in Cloudflare Worker Secrets.
+
+Post-deploy HTTP verification reads its origin from `APP_ORIGIN`, or from the
+origin of `INSTAGRAM_REDIRECT_URI`, inside that protected configuration. The
+workflow masks the value before later steps use it; the existing
+`PHOTOSTORY_URL` repository variable remains available to processor workflows.
+
+Run `Cloudflare Workers Deploy` from `main` with `dry_run=true` first. Compare the
+sanitized binding and variable names with the current deployment, then run with
+`dry_run=false`. Production uses the existing provenance command and never
+retries a failed upload automatically.
+
+If it fails after upload starts, download the sanitized receipt artifact and
+inspect `receipt.json` before deciding whether another deployment is safe. The
+public artifact contains only the receipt format, status, and failed step; it
+never contains Cloudflare deployment or version identifiers. A 403 during live
+readback should be resolved by adding only the specific read permission named
+by Cloudflare.
+
 Register these redirects with your own applications:
 
 ```text

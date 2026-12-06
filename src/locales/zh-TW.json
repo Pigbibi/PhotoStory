@@ -247,7 +247,7 @@
   "图片存储暂不可用，请检查 R2 连接。": "圖片儲存暫不可用，請檢查 R2 連線。",
   "Instagram authorization needs attention": "Instagram 授權異常：請完成 Meta 帳號驗證並檢查權限。系統已阻止自動重試。",
   "Instagram publication needs attention": "Instagram 發佈需要處理：請先核對帳號，系統已阻止自動重試。",
-  "Publication failure details": "記錄時間 {time} · 錯誤碼 {code}",
+  "Publication failure details": "發布失敗（{time}）。",
   "Resume after account verification": "帳號驗證後恢復此次發佈",
   "From a start date": "從指定日期起",
   "Photo preselection explanation": "先在本機預篩近似連拍，只有交給 AI 的代表照片計入額度；保守保留不同角度。每篇優先以評分最好的照片作為封面。",
@@ -255,6 +255,8 @@
   "Published records remain after Instagram deletion or temporary image cleanup.": "Published records remain after Instagram deletion or temporary image cleanup.",
   "History totals": "{posts} posts · {photos} published photos · {unique} unique source photos",
   "History coverage warning": "Covers PhotoStory publications only. Older Instagram posts have not been matched to OneDrive yet; do not rely on this counter for whole-library duplicate protection.",
+  "Open post published {date} by @{username}": "開啟 {date} 由 @{username} 發布的貼文",
+  "Cover photo of the post published on {date}": "{date} 發布的貼文封面照片",
   "Date": "日期",
   "Photos": "照片數量",
   "Read Instagram history page": "讀取下一頁 Instagram 歷史",
@@ -313,5 +315,10 @@
   "重试": "重試",
   "没有这个页面": "找不到此頁面",
   "返回首页": "返回首頁",
-  "草稿没有改变，也没有发布任何内容。": "草稿沒有改變，也沒有發布任何內容。"
+  "草稿没有改变，也没有发布任何内容。": "草稿沒有改變，也沒有發布任何內容。",
+  "发布前逐张看一遍：人物、隐私、位置和文案。AI 可能漏看。": "發布前逐張看一遍：人物、隱私、位置和文案。AI 可能漏看。",
+  "完整照片": "完整照片",
+  "裁满 {aspect}": "裁滿 {aspect}",
+  "界面与语言": "介面與語言",
+  "语言": "語言"
 }

@@ -247,7 +247,7 @@
   "图片存储暂不可用，请检查 R2 连接。": "संग्रहण उपलब्ध नहीं है। R2 कनेक्शन जाँचें।",
   "Instagram authorization needs attention": "Instagram अनुमति की जाँच ज़रूरी है। Meta खाता सत्यापन पूरा करें और अनुमतियाँ जाँचें। स्वचालित पुनः प्रयास रोक दिए गए हैं।",
   "Instagram publication needs attention": "Instagram प्रकाशन की जाँच ज़रूरी है। आगे बढ़ने से पहले खाता जाँचें; स्वचालित पुनः प्रयास रोक दिए गए हैं।",
-  "Publication failure details": "दर्ज समय {time} · त्रुटि {code}",
+  "Publication failure details": "प्रकाशन विफल ({time})।",
   "Resume after account verification": "खाता सत्यापन के बाद जारी रखें",
   "From a start date": "आरंभ तिथि से",
   "Photo preselection explanation": "मिलती-जुलती लगातार तस्वीरें पहले स्थानीय रूप से छाँटी जाती हैं। केवल AI को भेजी तस्वीरें सीमा में गिनी जाती हैं; अलग कोण सुरक्षित रखे जाते हैं। सबसे अधिक अंक वाली तस्वीर कवर बनती है।",
@@ -255,6 +255,8 @@
   "Published records remain after Instagram deletion or temporary image cleanup.": "Published records remain after Instagram deletion or temporary image cleanup.",
   "History totals": "{posts} posts · {photos} published photos · {unique} unique source photos",
   "History coverage warning": "Covers PhotoStory publications only. Older Instagram posts have not been matched to OneDrive yet; do not rely on this counter for whole-library duplicate protection.",
+  "Open post published {date} by @{username}": "{date} को @{username} द्वारा प्रकाशित पोस्ट खोलें",
+  "Cover photo of the post published on {date}": "{date} को प्रकाशित पोस्ट का कवर फ़ोटो",
   "Date": "तारीख",
   "Photos": "फ़ोटो",
   "Read Instagram history page": "Instagram इतिहास का अगला पृष्ठ पढ़ें",
@@ -313,5 +315,10 @@
   "重试": "फिर से कोशिश करें",
   "没有这个页面": "पेज नहीं मिला",
   "返回首页": "होम पर वापस जाएं",
-  "草稿没有改变，也没有发布任何内容。": "आपके ड्राफ्ट नहीं बदले हैं और कुछ भी प्रकाशित नहीं हुआ।"
+  "草稿没有改变，也没有发布任何内容。": "आपके ड्राफ्ट नहीं बदले हैं और कुछ भी प्रकाशित नहीं हुआ।",
+  "发布前逐张看一遍：人物、隐私、位置和文案。AI 可能漏看。": "प्रकाशित करने से पहले हर फ़ोटो देखें: लोग, निजता, स्थान और कैप्शन। AI कुछ छोड़ सकता है।",
+  "完整照片": "पूरी फ़ोटो",
+  "裁满 {aspect}": "{aspect} भरें",
+  "界面与语言": "रूप और भाषा",
+  "语言": "भाषा"
 }

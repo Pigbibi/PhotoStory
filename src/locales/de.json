@@ -247,7 +247,7 @@
   "图片存储暂不可用，请检查 R2 连接。": "Bildspeicher nicht verfügbar. R2-Verbindung prüfen.",
   "Instagram authorization needs attention": "Die Instagram-Autorisierung muss geprüft werden. Bestätige dein Meta-Konto und prüfe die Berechtigungen. Automatische Wiederholungen sind gesperrt.",
   "Instagram publication needs attention": "Die Instagram-Veröffentlichung muss geprüft werden. Prüfe das Konto vor dem Fortfahren. Automatische Wiederholungen sind gesperrt.",
-  "Publication failure details": "Erfasst {time} · Fehler {code}",
+  "Publication failure details": "Veröffentlichung fehlgeschlagen ({time}).",
   "Resume after account verification": "Nach Kontobestätigung fortsetzen",
   "From a start date": "Ab einem Startdatum",
   "Photo preselection explanation": "Ähnliche Serien werden lokal vorgefiltert. Nur an die KI gesendete Bilder zählen zum Limit; andere Blickwinkel bleiben möglichst erhalten. Das bestbewertete Bild steht zuerst.",
@@ -255,6 +255,8 @@
   "Published records remain after Instagram deletion or temporary image cleanup.": "Published records remain after Instagram deletion or temporary image cleanup.",
   "History totals": "{posts} posts · {photos} published photos · {unique} unique source photos",
   "History coverage warning": "Covers PhotoStory publications only. Older Instagram posts have not been matched to OneDrive yet; do not rely on this counter for whole-library duplicate protection.",
+  "Open post published {date} by @{username}": "Beitrag vom {date} von @{username} öffnen",
+  "Cover photo of the post published on {date}": "Titelbild des am {date} veröffentlichten Beitrags",
   "Date": "Datum",
   "Photos": "Fotos",
   "Read Instagram history page": "Nächste Instagram-Seite laden",
@@ -313,5 +315,10 @@
   "重试": "Erneut versuchen",
   "没有这个页面": "Seite nicht gefunden",
   "返回首页": "Zur Startseite",
-  "草稿没有改变，也没有发布任何内容。": "Deine Entwürfe sind unverändert und nichts wurde veröffentlicht."
+  "草稿没有改变，也没有发布任何内容。": "Deine Entwürfe sind unverändert und nichts wurde veröffentlicht.",
+  "发布前逐张看一遍：人物、隐私、位置和文案。AI 可能漏看。": "Vor der Veröffentlichung jedes Foto prüfen: Personen, Privatsphäre, Ort und Text. KI kann Dinge übersehen.",
+  "完整照片": "Ganzes Foto",
+  "裁满 {aspect}": "{aspect} ausfüllen",
+  "界面与语言": "Darstellung und Sprache",
+  "语言": "Sprache"
 }

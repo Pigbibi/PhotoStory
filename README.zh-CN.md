@@ -124,6 +124,28 @@ npm run deploy
 | `AI_TASK_GATEWAY_URL`、`PHOTOSTORY_NATIVE_BINDING` | 可选 GitHub Actions 变量 / Secret | 通用 OIDC 任务网关入口、audience 与各阶段精确路由 |
 | `PHOTOSTORY_SCREEN_BINDING` | 可选 GitHub Actions Secret | 指定异步筛选路由与规则草稿的批量任务配置 |
 
+如需从 GitHub Actions 手动部署 Worker，请创建 `web-production` Environment，并在
+其中添加 `CLOUDFLARE_ACCOUNT_ID`、`CLOUDFLARE_API_TOKEN` 和
+`CLOUDFLARE_WRANGLER_CONFIG` 三个 Secrets。每个站点使用独立 API Token，Account
+Resources 只包含目标 Cloudflare 账户，初始权限仅为
+`Account / Workers Scripts / Edit`。
+
+配置 Secret 必须是完整的
+`wrangler.local.jsonc`，包括 `DB`、`MEDIA_BUCKET`、`AUTH_LIMITER`、`ASSETS`，以及
+生产站已有的六个存储与恢复变量。OAuth、Session、Microsoft/Instagram Client Secret
+和恢复私钥继续保存在 Cloudflare Worker Secrets 中。
+
+部署后的 HTTP 校验从受保护配置中的 `APP_ORIGIN` 读取站点地址；未设置时使用
+`INSTAGRAM_REDIRECT_URI` 的 origin。workflow 会先遮蔽该值，再交给后续步骤；现有
+仓库变量 `PHOTOSTORY_URL` 仍可供处理器 workflow 使用。
+
+在 `main` 分支运行 `Cloudflare Workers Deploy` 时，先保持 `dry_run=true`，核对脱敏
+后的绑定和变量名，再运行 `dry_run=false`。真实部署继续走现有发布回执脚本，上传失败
+绝不自动重试。
+
+上传开始后失败时，先下载 Artifact 并检查 `receipt.json`，再判断是否可安全重发。
+部署后读回若返回 403，只增加 Cloudflare 报错明确要求的最小只读权限。
+
 在你的 OAuth 应用中登记：
 
 ```text

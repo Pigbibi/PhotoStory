@@ -247,7 +247,7 @@
   "图片存储暂不可用，请检查 R2 连接。": "Хранилище недоступно. Проверьте подключение R2.",
   "Instagram authorization needs attention": "Требуется проверка авторизации Instagram. Пройдите проверку аккаунта Meta и разрешений. Автоматические повторы заблокированы.",
   "Instagram publication needs attention": "Требуется проверка публикации Instagram. Проверьте аккаунт перед продолжением; автоматические повторы заблокированы.",
-  "Publication failure details": "Записано {time} · Ошибка {code}",
+  "Publication failure details": "Не удалось опубликовать ({time}).",
   "Resume after account verification": "Продолжить после проверки аккаунта",
   "From a start date": "Начиная с даты",
   "Photo preselection explanation": "Похожие серии фильтруются локально. В лимит входят только фото, отправленные ИИ; другие ракурсы сохраняются. Лучшее по оценке фото становится обложкой.",
@@ -255,6 +255,8 @@
   "Published records remain after Instagram deletion or temporary image cleanup.": "Published records remain after Instagram deletion or temporary image cleanup.",
   "History totals": "{posts} posts · {photos} published photos · {unique} unique source photos",
   "History coverage warning": "Covers PhotoStory publications only. Older Instagram posts have not been matched to OneDrive yet; do not rely on this counter for whole-library duplicate protection.",
+  "Open post published {date} by @{username}": "Открыть публикацию от {date} пользователя @{username}",
+  "Cover photo of the post published on {date}": "Обложка публикации от {date}",
   "Date": "Дата",
   "Photos": "Фотографии",
   "Read Instagram history page": "Загрузить следующую страницу Instagram",
@@ -313,5 +315,10 @@
   "重试": "Повторить",
   "没有这个页面": "Страница не найдена",
   "返回首页": "На главную",
-  "草稿没有改变，也没有发布任何内容。": "Черновики не изменились, ничего не опубликовано."
+  "草稿没有改变，也没有发布任何内容。": "Черновики не изменились, ничего не опубликовано.",
+  "发布前逐张看一遍：人物、隐私、位置和文案。AI 可能漏看。": "Перед публикацией просмотрите каждое фото: люди, приватность, место и текст. ИИ может что-то упустить.",
+  "完整照片": "Всё фото",
+  "裁满 {aspect}": "Заполнить {aspect}",
+  "界面与语言": "Оформление и язык",
+  "语言": "Язык"
 }

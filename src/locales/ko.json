@@ -247,7 +247,7 @@
   "图片存储暂不可用，请检查 R2 连接。": "이미지 저장소를 사용할 수 없습니다. R2 연결을 확인하세요.",
   "Instagram authorization needs attention": "Instagram 인증 확인이 필요합니다. Meta 계정 인증과 권한을 확인하세요. 자동 재시도는 차단되었습니다.",
   "Instagram publication needs attention": "Instagram 게시 확인이 필요합니다. 계속하기 전에 계정을 확인하세요. 자동 재시도는 차단되었습니다.",
-  "Publication failure details": "기록 시간 {time} · 오류 {code}",
+  "Publication failure details": "게시하지 못했습니다({time}).",
   "Resume after account verification": "계정 인증 후 재개",
   "From a start date": "시작 날짜 지정",
   "Photo preselection explanation": "비슷한 연속 사진을 로컬에서 먼저 선별하며 AI에 보내는 대표 사진만 한도에 포함합니다. 다른 각도는 보수적으로 유지하고 최고 평가 사진을 표지로 사용합니다.",
@@ -255,6 +255,8 @@
   "Published records remain after Instagram deletion or temporary image cleanup.": "Published records remain after Instagram deletion or temporary image cleanup.",
   "History totals": "{posts} posts · {photos} published photos · {unique} unique source photos",
   "History coverage warning": "Covers PhotoStory publications only. Older Instagram posts have not been matched to OneDrive yet; do not rely on this counter for whole-library duplicate protection.",
+  "Open post published {date} by @{username}": "{date}에 @{username}님이 게시한 게시물 열기",
+  "Cover photo of the post published on {date}": "{date}에 게시한 게시물의 커버 사진",
   "Date": "날짜",
   "Photos": "사진",
   "Read Instagram history page": "Instagram 기록 다음 페이지 읽기",
@@ -313,5 +315,10 @@
   "重试": "다시 시도",
   "没有这个页面": "페이지를 찾을 수 없습니다",
   "返回首页": "홈으로 돌아가기",
-  "草稿没有改变，也没有发布任何内容。": "초안은 변경되지 않았고 게시된 내용도 없습니다."
+  "草稿没有改变，也没有发布任何内容。": "초안은 변경되지 않았고 게시된 내용도 없습니다.",
+  "发布前逐张看一遍：人物、隐私、位置和文案。AI 可能漏看。": "게시 전에 사진을 한 장씩 확인하세요: 인물, 개인정보, 위치, 문구. AI가 놓칠 수 있습니다.",
+  "完整照片": "사진 전체",
+  "裁满 {aspect}": "{aspect} 채우기",
+  "界面与语言": "화면과 언어",
+  "语言": "언어"
 }
