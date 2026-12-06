@@ -154,20 +154,18 @@ test('index.html loads synchronous external theme-init script before module scri
 
 test('style.css supports explicit light/dark overrides and system preference fallback', () => {
   const css = readFileSync(new URL('../src/style.css', import.meta.url), 'utf8');
-  const rootDarkMatch = css.match(/:root\s*\{([^}]*)\}/);
-  assert.ok(rootDarkMatch, ':root block present');
-  assert.match(rootDarkMatch[1], /color-scheme:\s*dark;/);
-
-  const mediaLightMatch = css.match(
-    /@media\s*\(prefers-color-scheme:\s*light\)\s*\{\s*:root:not\(\[data-theme="dark"\]\)\s*\{([^}]*)\}\s*\}/,
-  );
-  assert.ok(mediaLightMatch, 'prefers-color-scheme: light guarded by :not([data-theme="dark"])');
+  const rootMatch = css.match(/:root\s*\{([^}]*)\}/);
+  assert.ok(rootMatch, ':root block present');
+  assert.match(rootMatch[1], /color-scheme:\s*light dark;/);
+  assert.match(rootMatch[1], /light-dark\(/);
 
   const explicitLightMatch = css.match(/html\[data-theme="light"\]\s*\{([^}]*)\}/);
   assert.ok(explicitLightMatch, 'html[data-theme="light"] block present');
+  assert.match(explicitLightMatch[1], /color-scheme:\s*light;/);
 
-  const normalize = (block) => block.replace(/\s+/g, ' ').trim();
-  assert.equal(normalize(explicitLightMatch[1]), normalize(mediaLightMatch[1]));
+  const explicitDarkMatch = css.match(/html\[data-theme="dark"\]\s*\{([^}]*)\}/);
+  assert.ok(explicitDarkMatch, 'html[data-theme="dark"] block present');
+  assert.match(explicitDarkMatch[1], /color-scheme:\s*dark;/);
 });
 
 test('ThemeSwitcher renders three localized theme options matching the stored default', async (t) => {
