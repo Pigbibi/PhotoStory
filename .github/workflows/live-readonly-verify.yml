@@ -3,16 +3,11 @@ name: Live Read-Only UI Verification
 on:
   workflow_dispatch:
     inputs:
-      base_url:
-        description: Live HTTPS origin of PhotoStory to verify (defaults to PHOTOSTORY_URL)
-        type: string
-        required: false
-        default: ""
       ttl_seconds:
         description: Ephemeral read-only session lifetime in seconds (30-600)
-        type: number
+        type: string
         required: false
-        default: 300
+        default: "300"
 
 permissions: {}
 
@@ -24,9 +19,9 @@ jobs:
     with:
       kit_ref: 91499edfc6672416d952e2af462f6d00a489f2d3
       environment: web-production
-      base_url: ${{ inputs.base_url || vars.PHOTOSTORY_URL }}
+      base_url: ${{ vars.PHOTOSTORY_URL }}
       pages_json: '[{"path":"/","selector":"#root"}]'
-      write_guard_path: /api/jobs
+      write_guard_path: /api/__readonly_verify_probe__
       ttl_seconds: ${{ fromJSON(inputs.ttl_seconds || '300') }}
       upload_screenshots: false
     secrets:

@@ -46,7 +46,7 @@ jobs:
       environment: web-production
       base_url: ${{ vars.PHOTOSTORY_URL }}
       pages_json: '[{"path":"/","selector":"#root"}]'
-      write_guard_path: /api/jobs
+      write_guard_path: /api/__readonly_verify_probe__
       ttl_seconds: 300
       upload_screenshots: false
     secrets:
