@@ -216,6 +216,7 @@ function App() {
     outage = showOutage({ loadFailed, demo, drafts, view });
   return (
     <>
+      <a className="skip-link" href="#main">{t("跳到主要内容")}</a>
       <header>
         <a
           href="/"
@@ -237,6 +238,7 @@ function App() {
                 key={v}
                 type="button"
                 className={view === v ? "active" : ""}
+                aria-current={view === v ? "page" : undefined}
                 onClick={() => {
                   setView(v);
                   if (v !== "settings" && session?.user && !demo) load();
@@ -253,6 +255,7 @@ function App() {
             <button
               type="button"
               className={view === "settings" ? "active" : ""}
+              aria-current={view === "settings" ? "page" : undefined}
               onClick={() => setView(view === "settings" ? "review" : "settings")}
             >
               {t("连接设置")}
@@ -283,7 +286,7 @@ function App() {
           ) : null}
         </div>
       </header>
-      <main data-view={view}>
+      <main id="main" data-view={view}>
         {(session?.user || demo || view === "settings") && (
           <section className="intro">
             <h1>
@@ -506,7 +509,8 @@ function Editor({ draft, relatedDrafts=[], demo, busy, update, onPublication, pu
     [index, setIndex] = useState(0),
     [photoFailedId, setPhotoFailedId] = useState(''),
     [rejecting,setRejecting]=useState(false),[feedbackCategory,setFeedbackCategory]=useState(''),[feedbackNote,setFeedbackNote]=useState(''),
-    [exporting,setExporting]=useState(false),[exportProgress,setExportProgress]=useState(''),[exportError,setExportError]=useState(false);
+    [exporting,setExporting]=useState(false),[exportProgress,setExportProgress]=useState(''),[exportError,setExportError]=useState(false),
+    [feedPreview,setFeedPreview]=useState(false);
   const download=async()=>{
     setExporting(true);setExportError(false);setExportProgress('');
     try{const {exportDraft}=await import('./export.mjs');await exportDraft(draft,(done,total)=>setExportProgress(`${done}/${total}`));}
@@ -539,12 +543,29 @@ function Editor({ draft, relatedDrafts=[], demo, busy, update, onPublication, pu
     set("photos", photos);
     setIndex(dest);
   };
+  const photoNode = (
+    <img
+      key={photo.id}
+      className="main-photo"
+      style={{...mainFrame,"--photo-ratio":mainFrame.aspectRatio}}
+      src={demo ? "/demo-coast.webp" : "/api/photos/" + photo.id}
+      alt={photo.alt}
+      onLoad={() => setPhotoFailedId('')}
+      onError={() => setPhotoFailedId(photo.id)}
+    />
+  );
   return (
     <>
       <article className={draft.status==='approved' ? "postcard is-approved" : "postcard"}>
       <section className="canvas" aria-label={t("照片预览")}>
         <div className="loupe-bar">
           <span className="loupe-frame">{String(index + 1).padStart(2, "0")} / {String(form.photos.length).padStart(2, "0")}</span>
+          <button
+            type="button"
+            className={"preview-toggle" + (feedPreview ? " is-active" : "")}
+            aria-pressed={feedPreview}
+            onClick={() => setFeedPreview((v) => !v)}
+          >{feedPreview ? t("返回明信片编辑") : t("预览发布效果")}</button>
           <div className="framing-toggle" role="group" aria-label={t("整组构图")}>
             <button
               type="button"
@@ -563,15 +584,23 @@ function Editor({ draft, relatedDrafts=[], demo, busy, update, onPublication, pu
           </div>
         </div>
         <div className="mat">
-          <img
-            key={photo.id}
-            className="main-photo"
-            style={{...mainFrame,"--photo-ratio":mainFrame.aspectRatio}}
-            src={demo ? "/demo-coast.webp" : "/api/photos/" + photo.id}
-            alt={photo.alt}
-            onLoad={() => setPhotoFailedId('')}
-            onError={() => setPhotoFailedId(photo.id)}
-          />
+          {feedPreview ? (
+            <div className="ig-preview-card">
+              <div className="ig-preview-head">
+                <span className="ig-avatar" aria-hidden="true">PS</span>
+                <strong>PhotoStory</strong>
+                <span className="muted">{form.aspect || "4:5"}</span>
+              </div>
+              {photoNode}
+              <div className="ig-preview-body">
+                {localizedDraftText(form,'title',locale) && <p className="ig-preview-title" dir="auto">{localizedDraftText(form,'title',locale)}</p>}
+                <p className="ig-preview-caption" dir="auto">{form.caption}</p>
+                {form.hashtags && <p className="ig-preview-tags" dir="auto">{form.hashtags}</p>}
+              </div>
+            </div>
+          ) : (
+            photoNode
+          )}
         </div>
         {photoFailedId === photo.id && <p className="review-warning" role="alert">{t("图片存储暂不可用，请检查 R2 连接。")}</p>}
         {form.photos.length > 1 && <div className="filmstrip">
