@@ -543,6 +543,17 @@ function Editor({ draft, relatedDrafts=[], demo, busy, update, onPublication, pu
     set("photos", photos);
     setIndex(dest);
   };
+  const photoNode = (
+    <img
+      key={photo.id}
+      className="main-photo"
+      style={{...mainFrame,"--photo-ratio":mainFrame.aspectRatio}}
+      src={demo ? "/demo-coast.webp" : "/api/photos/" + photo.id}
+      alt={photo.alt}
+      onLoad={() => setPhotoFailedId('')}
+      onError={() => setPhotoFailedId(photo.id)}
+    />
+  );
   return (
     <>
       <article className={draft.status==='approved' ? "postcard is-approved" : "postcard"}>
@@ -580,31 +591,15 @@ function Editor({ draft, relatedDrafts=[], demo, busy, update, onPublication, pu
                 <strong>PhotoStory</strong>
                 <span className="muted">{form.aspect || "4:5"}</span>
               </div>
-              <img
-                key={photo.id}
-                className="main-photo"
-                style={{...mainFrame,"--photo-ratio":mainFrame.aspectRatio}}
-                src={demo ? "/demo-coast.webp" : "/api/photos/" + photo.id}
-                alt={photo.alt}
-                onLoad={() => setPhotoFailedId('')}
-                onError={() => setPhotoFailedId(photo.id)}
-              />
+              {photoNode}
               <div className="ig-preview-body">
-                {localizedDraftText(form,'title',locale) && <p className="ig-preview-title">{localizedDraftText(form,'title',locale)}</p>}
+                {localizedDraftText(form,'title',locale) && <p className="ig-preview-title" dir="auto">{localizedDraftText(form,'title',locale)}</p>}
                 <p className="ig-preview-caption" dir="auto">{form.caption}</p>
                 {form.hashtags && <p className="ig-preview-tags" dir="auto">{form.hashtags}</p>}
               </div>
             </div>
           ) : (
-            <img
-              key={photo.id}
-              className="main-photo"
-              style={{...mainFrame,"--photo-ratio":mainFrame.aspectRatio}}
-              src={demo ? "/demo-coast.webp" : "/api/photos/" + photo.id}
-              alt={photo.alt}
-              onLoad={() => setPhotoFailedId('')}
-              onError={() => setPhotoFailedId(photo.id)}
-            />
+            photoNode
           )}
         </div>
         {photoFailedId === photo.id && <p className="review-warning" role="alert">{t("图片存储暂不可用，请检查 R2 连接。")}</p>}
