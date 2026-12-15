@@ -4,25 +4,41 @@ from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).parents[1]/'scripts'))
 import process_batch as b
 
+IDLE_RESPONSES = {
+    'maintenance': b'{"ok":true}',
+    'autopublish': b'null',
+    'health': b'{"automation":{"publishMode":"manual"},"publication":null}',
+}
+
+
 def preview(photo,token):
     from PIL import Image
     import hashlib
     color=tuple(hashlib.sha256(photo['id'].encode()).digest()[:3])
     out=io.BytesIO();Image.new('RGB',(240,160),color).save(out,'JPEG');return out.getvalue()
 
+def record(i): return {'id':str(i),'parentReference':{'driveId':'drive'},'image':{},'photo':{'takenDateTime':'2026-08-20T00:00:00Z'},'eTag':'v1'}
+
+
+def paged_graph(url,token):
+    if '/root:/' in url:return {'id':'root','folder':{}}
+    if url.endswith('/next'):return {'value':[record(i) for i in range(200,250)]}
+    return {'value':[record(i) for i in range(200)],'@odata.nextLink':'https://graph.microsoft.com/next'}
+
+
 class PipelineTests(unittest.TestCase):
     def setUp(self):
-        from native_test_support import install_domain_native_entry
-        install_domain_native_entry(self, b)
+        client = patch.object(b, 'GatewayClient')
+        self.stage = client.start().return_value.stage_gateway
+        self.addCleanup(client.stop)
 
     def test_scheduled_run_stops_at_remaining_analysis_budget(self):
         remote={'status':'pending','progress':{'phase':'scanning','total':0,'processed':0,'batches':0}}
         seen=[]
         def request(url,**kwargs):
             data=kwargs['body'];endpoint=url.rsplit('/',1)[-1]
-            if endpoint=='maintenance':return b'{"ok":true}'
-            if endpoint=='autopublish':return b'null'
-            if endpoint=='health':return b'{"automation":{"publishMode":"manual"},"publication":null}'
+            if endpoint in IDLE_RESPONSES:
+                return IDLE_RESPONSES[endpoint]
             if endpoint=='claim':
                 if remote['status']!='pending':return b'null'
                 remote['status']='running';result={'id':'budget','lease':'lease'}
@@ -36,7 +52,7 @@ class PipelineTests(unittest.TestCase):
             return {'value':[{'id':str(i),'parentReference':{'driveId':'drive'},'image':{},'photo':{'takenDateTime':'2026-08-20T00:00:00Z'},'eTag':'v1'} for i in range(30)]}
         def gateway(prompt,records,*args):
             seen.extend(records);return {'photos':[{'id':p['id'],'decision':'exclude'} for p in records]}
-        with tempfile.TemporaryDirectory() as tmp,patch.dict(b.os.environ,{'PHOTOSTORY_URL':'https://example.test','PHOTOSTORY_BATCH_TOKEN':'dummy','CODEX_GATEWAY_COMMAND':'/unused','PHOTOSTORY_STATE_DIR':tmp},clear=True),patch.object(b,'request',side_effect=request),patch.object(b,'graph',side_effect=graph),patch.object(b,'gateway',side_effect=gateway),patch.object(b,'thumbnail',side_effect=preview),contextlib.redirect_stdout(io.StringIO()):
+        with tempfile.TemporaryDirectory() as tmp,patch.dict(b.os.environ,{'PHOTOSTORY_URL':'https://example.test','PHOTOSTORY_BATCH_TOKEN':'dummy','PHOTOSTORY_STATE_DIR':tmp},clear=True),patch.object(b,'request',side_effect=request),patch.object(b,'graph',side_effect=graph),patch.object(self.stage,'return_value',gateway),patch.object(b,'thumbnail',side_effect=preview),contextlib.redirect_stdout(io.StringIO()):
             while remote['status']=='pending':b.run()
         self.assertEqual(len(seen),7);self.assertEqual(remote['progress']['analyzed'],7)
         self.assertEqual(remote['status'],'limited')
@@ -47,9 +63,8 @@ class PipelineTests(unittest.TestCase):
         seen=[]; commits=[]; lose_ack=[True]
         def request(url,**kwargs):
             body=kwargs['body']; endpoint=url.rsplit('/',1)[-1]
-            if endpoint=='maintenance':return b'{"ok":true}'
-            if endpoint=='autopublish':return b'null'
-            if endpoint=='health':return b'{"automation":{"publishMode":"manual"},"publication":null}'
+            if endpoint in IDLE_RESPONSES:
+                return IDLE_RESPONSES[endpoint]
             if endpoint=='claim':
                 if remote['status']!='pending': return b'null'
                 remote['status']='running'; result={'id':remote['id'],'lease':'lease'}
@@ -64,15 +79,10 @@ class PipelineTests(unittest.TestCase):
                 result={'count':0}
             else: raise AssertionError('Unexpected endpoint: '+endpoint)
             return json.dumps(result).encode()
-        def record(i): return {'id':str(i),'parentReference':{'driveId':'drive'},'image':{},'photo':{'takenDateTime':'2026-08-20T00:00:00Z'},'eTag':'v1'}
-        def graph(url,token):
-            if '/root:/' in url:return {'id':'root','folder':{}}
-            if url.endswith('/next'):return {'value':[record(i) for i in range(200,250)]}
-            return {'value':[record(i) for i in range(200)],'@odata.nextLink':'https://graph.microsoft.com/next'}
         def gateway(prompt,records,*args):
             seen.extend(p['id'] for p in records)
             return {'photos':[{'id':p['id'],'decision':'exclude','flags':['uncertain'],'landscape':False,'aesthetic':0,'description':''} for p in records]}
-        with tempfile.TemporaryDirectory() as tmp, patch.dict(b.os.environ,{'PHOTOSTORY_URL':'https://example.test','PHOTOSTORY_BATCH_TOKEN':'dummy','CODEX_GATEWAY_COMMAND':'/unused','PHOTOSTORY_STATE_DIR':tmp},clear=True),patch.object(b,'request',side_effect=request),patch.object(b,'graph',side_effect=graph),patch.object(b,'gateway',side_effect=gateway),patch.object(b,'thumbnail',side_effect=preview),contextlib.redirect_stdout(io.StringIO()):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(b.os.environ,{'PHOTOSTORY_URL':'https://example.test','PHOTOSTORY_BATCH_TOKEN':'dummy','PHOTOSTORY_STATE_DIR':tmp},clear=True),patch.object(b,'request',side_effect=request),patch.object(b,'graph',side_effect=paged_graph),patch.object(self.stage,'return_value',gateway),patch.object(b,'thumbnail',side_effect=preview),contextlib.redirect_stdout(io.StringIO()):
             b.run() # Entire metadata range discovered before AI.
             self.assertEqual(seen,[])
             with self.assertRaises(b.Stop): b.run() # Server commits, client loses acknowledgement.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deprecated VPS CLI runtime; active Actions use native_tasks instead."""
+"""Deprecated VPS CLI runtime; active Actions use the AI gateway."""
 import json
 import base64
 import time
@@ -25,7 +25,7 @@ def access_snapshot(source):
         raise ValueError('existing_auth_expiring')
     if not all(isinstance(tokens.get(k), str) and tokens[k] for k in ('access_token', 'id_token')):
         raise ValueError('invalid_existing_auth')
-    return {'auth_mode': 'chatgpt', 'OPENAI_API_KEY': None,
+    return {'auth_mode': 'chatgpt',
             'tokens': {**{k: tokens.get(k) for k in ('access_token', 'id_token', 'account_id')},
                        'refresh_token': ''},
             'last_refresh': datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z')}
@@ -33,7 +33,7 @@ def access_snapshot(source):
 
 def command_for(mode, work, count):
     if mode == 'codex-cli':
-        warnings.warn('codex-cli is deprecated; use the native task processor',
+        warnings.warn('codex-cli is deprecated; use the Actions processor',
                       DeprecationWarning, stacklevel=2)
         args = ['/opt/photostory/app/runtime/bin/codex', 'exec',
                 '--skip-git-repo-check', '--sandbox', 'read-only',
