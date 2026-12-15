@@ -13,5 +13,9 @@
   "blocking_severity": "P1",
   "block_unresolved_threads": false,
   "require_clearing_label_on_r2": false,
-  "require_owner_approval_on_r2": false
+  "require_owner_approval_on_r2": false,
+  "owner_approval_paths": [
+    ".github/workflows/",
+    ".github/governance/"
+  ]
 }
