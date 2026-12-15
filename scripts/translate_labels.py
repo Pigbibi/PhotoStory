@@ -50,7 +50,7 @@ if __name__=='__main__':
     import os
     import tempfile
     from pathlib import Path
-    from process_batch import gateway
+    from github_gateway import GatewayClient, QuotaExhausted
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--input',required=True,help='Private JSON array of id/title/reason records (at most 5).')
     parser.add_argument('--output',required=True,help='New private JSON file; existing files are not overwritten.')
@@ -64,10 +64,12 @@ if __name__=='__main__':
         if any(not isinstance(d,dict) or any(not isinstance(d.get(k),str) for k in ('id','title','reason')) for d in drafts):raise Stop('translation_contract')
         if len({d['id'] for d in drafts})!=len(drafts):raise Stop('translation_contract')
         with tempfile.TemporaryDirectory(prefix='photostory-labels-') as tmp:
-            translated=translate_labels(drafts,gateway,Path(tmp))
+            translated=translate_labels(drafts,GatewayClient().stage_gateway('labels'),Path(tmp))
         with open(args.output,'x',encoding='utf-8') as out:
             json.dump(translated,out,ensure_ascii=False)
         print('Translated draft count:',len(translated))
+    except QuotaExhausted:
+        pass
     except Exception:
         print('Translation failed; no draft changes were applied.')
         raise SystemExit(1) from None

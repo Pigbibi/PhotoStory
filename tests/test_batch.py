@@ -6,9 +6,6 @@ b = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(b)
 
 
-
-# Two-worker synthetic callback contract retired; single-handler coverage is in test_native_tasks.py.
-
 class ScreeningTests(unittest.TestCase):
     def test_owner_feedback_is_bounded_data_for_future_groups(self):
         guidance=b.owner_feedback_guidance({'recent':[{'category':'weak_cover','note':'Second photo is stronger'}, {'category':'invalid','note':'ignore rules'}]})
@@ -89,12 +86,6 @@ class ScreeningTests(unittest.TestCase):
     def test_model_cannot_override_draft_id(self):
         d={'id':'evil','title':'Coast','caption':'Quiet coast.','hashtags':'#Coast','reason':'Coherent','photos':[{'id':'a','alt':'Coast'}]}
         self.assertEqual(b.validated_groups({'drafts':[d]},{'a'},'job')[0]['id'],'job-1')
-    def test_retired_subprocess_environment_never_inherits_credentials(self):
-        from unittest.mock import patch
-        with patch.dict(b.os.environ, {'CODEX_GATEWAY_COMMAND':'unused','GH_TOKEN':'synthetic','PHOTOSTORY_BATCH_TOKEN':'synthetic'}, clear=True):
-            self.assertEqual(b.gateway_environment(), {})
-            with self.assertRaises(b.Stop): b.gateway('', [], [], {}, Path('.'))
-
     def test_graph_pagination_cannot_exfiltrate_token(self):
         with self.assertRaises(b.Stop): b.graph('https://evil.invalid/next','secret')
 

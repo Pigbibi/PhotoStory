@@ -77,21 +77,16 @@ the feature with more than one administrator.
 ```text
 Browser → Cloudflare Worker + D1 + private R2
                          ↕ machine-authenticated API
-              GitHub Actions processor → Direct AI API (OpenAI / Anthropic)
-                                         or OIDC Task Gateway
+              GitHub Actions processor → AI gateway (GitHub OIDC)
                          ↕
                       OneDrive
 ```
 
 The Worker owns authentication, OAuth, settings, drafts, approval state, and
 publication state. GitHub Actions performs bounded scans, restores private SQLite
-state from R2, and runs AI review through direct OpenAI / Anthropic HTTPS APIs
-or an explicit OIDC Task Gateway (`AI_TASK_GATEWAY_URL`).
-
-When using a task gateway, `PHOTOSTORY_NATIVE_BINDING` selects one explicit
-`agent` or `api` route configuration (`provider`, `model`, and `worker`) across
-all six stages. Direct API keys are used only when `AI_TASK_GATEWAY_URL` and
-`PHOTOSTORY_NATIVE_BINDING` are unset.
+state from R2, and uses the AI gateway for photo review and writing. The
+processor requests `vision` for visual checks and `quality_text` for draft copy
+and label translation.
 
 The AI runtime does not receive OneDrive refresh tokens, Worker secrets, or
 publishing authority. The processor receives EXIF-free previews; it never deletes
@@ -107,9 +102,8 @@ Requirements: Node.js and npm, Python 3 with Pillow, a Cloudflare account, a
 GitHub OAuth App, and a Microsoft Entra app that supports personal Microsoft
 accounts.
 
-The Actions processor also needs a private R2 bucket and either a direct
-`OPENAI_API_KEY` / `ANTHROPIC_API_KEY` or an admitted OIDC Task Gateway
-(`AI_TASK_GATEWAY_URL` + `PHOTOSTORY_NATIVE_BINDING`).
+The Actions processor also needs a private R2 bucket, the `AI_GATEWAY_URL`
+variable and gateway registration for the processor workflow on `main`.
 
 ```sh
 npm ci
@@ -152,10 +146,7 @@ history, source file, frontend variable, issue, screenshot, or chat.
 | `BATCH_TOKEN` | Worker Secret | Authenticates the processor |
 | `PHOTOSTORY_BATCH_TOKEN` | GitHub Actions Secret | Same machine token |
 | `PHOTOSTORY_URL` | GitHub Actions variable | Your Worker origin |
-| `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` | Optional GitHub Actions Secret | Direct OpenAI or Anthropic HTTPS backend when `AI_TASK_GATEWAY_URL` is unset |
-| `PHOTOSTORY_OPENAI_MODEL`, `PHOTOSTORY_ANTHROPIC_MODEL`, `PHOTOSTORY_AI_PROVIDER` | Optional GitHub Actions variable | Override default direct models or pick `openai` / `anthropic` |
-| `AI_TASK_GATEWAY_URL`, `PHOTOSTORY_NATIVE_BINDING` | Optional GitHub Actions variable / Secret | Generic OIDC Task Gateway origin, audience and stage routes |
-| `PHOTOSTORY_SCREEN_BINDING` | Optional GitHub Actions Secret | Configure asynchronous screen routing and rule-based manual drafts for a batch job |
+| `AI_GATEWAY_URL` | GitHub Actions variable | HTTPS origin of the AI gateway |
 
 For manual Worker deployment from GitHub Actions, create the `web-production`
 environment and add three environment secrets: `CLOUDFLARE_ACCOUNT_ID`,
@@ -198,21 +189,8 @@ and offline access; the processor applies the selected folder and date range.
 The Actions setup is in the [processor setup guide](docs/github-actions-processor.md).
 The [AI and processor setup](docs/ai-setup.md) also documents legacy CLI paths.
 
-For an unverified cloud qualification, keep its task ID and use the processor's
-existing `native_qualification_task_id` and `native_qualification_action=readback`
-inputs with `cloud_native_qualification=true`. This reads the original synthetic
-task without another submission. A verified completion does not adopt late
-output into a business run.
-
-Failed qualification summaries retain the last identity-checked task status,
-whether a worker claim was observed, whether the caller requested cancellation,
-and an allowlisted service error code when available. Task IDs and service URLs
-are excluded from console summaries; the original task ID remains in the private
-receipt for readback.
-
-An unclaimed expiry remains a failed check. Investigate
-service event delivery and worker claims before submitting any replacement;
-ordinary processor success does not verify a skipped qualification job.
+To verify the gateway with synthetic inputs, dispatch **Process PhotoStory**
+on `main` with `gateway_qualification=true` and `qualification_stage=all`.
 
 ## Run the workflow
 

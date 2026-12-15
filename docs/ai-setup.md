@@ -6,14 +6,12 @@ PhotoStory separates the website, photo scanner, and AI runtime. The website man
 
 The scanner reads bounded previews from OneDrive, and AI handles only screening, grouping, draft copy, and optional strict review. This public repository provides no accounts, keys, photos, or hosted gateways.
 
-## Active GitHub Actions backends
+## GitHub Actions gateway
 
-The active [GitHub Actions processor](github-actions-processor.md) supports two open-source AI configurations without installing CLI wrappers or VPS daemons:
-
-1. **Direct OpenAI or Anthropic API**: Set `OPENAI_API_KEY` (with optional `PHOTOSTORY_OPENAI_MODEL`, defaulting to `gpt-4.1-mini`) or `ANTHROPIC_API_KEY` (with optional `PHOTOSTORY_ANTHROPIC_MODEL`, defaulting to `claude-sonnet-5-5`) when `AI_TASK_GATEWAY_URL` and `PHOTOSTORY_NATIVE_BINDING` are unset. Set `PHOTOSTORY_AI_PROVIDER` (`openai` or `anthropic`) if both keys are present.
-2. **Generic OIDC Task Gateway**: Set `AI_TASK_GATEWAY_URL` and `PHOTOSTORY_NATIVE_BINDING` (and optional `PHOTOSTORY_SCREEN_BINDING`) to submit bounded tasks authenticated with GitHub OIDC.
-
-Both modes keep credentials isolated from image pixels and prompt inputs. If a call fails, PhotoStory never falls back silently to another paid provider.
+Register the [processor workflow](github-actions-processor.md) for `vision` and
+`quality_text` on `main`. Set `AI_GATEWAY_URL` to the HTTPS gateway origin. The
+workflow exchanges GitHub OIDC credentials for a short-lived `AI_GATEWAY_TOKEN`
+at run time. Only the gateway chooses models and handles fallback.
 
 ## Legacy isolated VPS modes
 

@@ -16,17 +16,18 @@ def cross_checks(prompt):
 
 class ProcessorRunTests(unittest.TestCase):
  def setUp(self):
-  from native_test_support import install_domain_native_entry
-  install_domain_native_entry(self, b)
+  client = patch.object(b, 'GatewayClient')
+  self.stage = client.start().return_value.stage_gateway
+  self.addCleanup(client.stop)
 
  def test_publication_blockage_fails_the_run_without_claiming_a_scan(self):
-  with tempfile.TemporaryDirectory() as tmp,patch.dict(os.environ,{'PHOTOSTORY_URL':'https://example.invalid','PHOTOSTORY_BATCH_TOKEN':'test-token','CODEX_GATEWAY_COMMAND':'test-gateway','PHOTOSTORY_STATE_DIR':tmp}),patch.object(b,'request',return_value=b'{}') as request,patch('auto_publish.tick',side_effect=AutomaticPublishingStopped('automatic_publication_blocked')),io.StringIO() as output,patch('sys.stdout',output):
+  with tempfile.TemporaryDirectory() as tmp,patch.dict(os.environ,{'PHOTOSTORY_URL':'https://example.invalid','PHOTOSTORY_BATCH_TOKEN':'test-token','PHOTOSTORY_STATE_DIR':tmp}),patch.object(b,'request',return_value=b'{}') as request,patch('auto_publish.tick',side_effect=AutomaticPublishingStopped('automatic_publication_blocked')),io.StringIO() as output,patch('sys.stdout',output):
    with self.assertRaises(b.Stop):b.run()
    self.assertIn('Automatic publication stopped or blocked',output.getvalue())
   self.assertEqual([c.args[0] for c in request.call_args_list],['https://example.invalid/internal/maintenance'])
 
  def test_publication_transport_error_cannot_report_a_successful_empty_run(self):
-  with tempfile.TemporaryDirectory() as tmp,patch.dict(os.environ,{'PHOTOSTORY_URL':'https://example.invalid','PHOTOSTORY_BATCH_TOKEN':'test-token','CODEX_GATEWAY_COMMAND':'test-gateway','PHOTOSTORY_STATE_DIR':tmp}),patch.object(b,'request',return_value=b'{}') as request,patch('auto_publish.tick',side_effect=OSError('SYNTHETIC_PRIVATE')),io.StringIO() as output,patch('sys.stdout',output):
+  with tempfile.TemporaryDirectory() as tmp,patch.dict(os.environ,{'PHOTOSTORY_URL':'https://example.invalid','PHOTOSTORY_BATCH_TOKEN':'test-token','PHOTOSTORY_STATE_DIR':tmp}),patch.object(b,'request',return_value=b'{}') as request,patch('auto_publish.tick',side_effect=OSError('SYNTHETIC_PRIVATE')),io.StringIO() as output,patch('sys.stdout',output):
    with self.assertRaises(b.Stop) as error:b.run()
    self.assertNotIn('SYNTHETIC_PRIVATE',str(error.exception)+output.getvalue())
   self.assertEqual(len(request.call_args_list),1)
@@ -58,7 +59,7 @@ class ProcessorRunTests(unittest.TestCase):
    self.assertIn('Target aspect: 3:2',prompt)
    self.assertIn('Return at most 6 drafts.',prompt)
    return {'drafts':[{'title':'Coast','caption':'A coast.','hashtags':'#Coast','reason':'Theme','photos':[{'id':'p','alt':'Coast','frame':{'mode':'crop','x':50,'y':20}}]}]}
-  with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ,{'PHOTOSTORY_URL':'https://example.invalid','PHOTOSTORY_BATCH_TOKEN':'test-token','CODEX_GATEWAY_COMMAND':'test-gateway','PHOTOSTORY_STATE_DIR':tmp}),patch('inventory.Inventory',return_value=inv),patch.object(b,'request',side_effect=request),patch.object(b,'thumbnail',return_value=data.getvalue()),patch.object(b,'gateway',side_effect=gateway),patch('translate_labels.translate_labels',side_effect=lambda drafts,*args:drafts):
+  with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ,{'PHOTOSTORY_URL':'https://example.invalid','PHOTOSTORY_BATCH_TOKEN':'test-token','PHOTOSTORY_STATE_DIR':tmp}),patch('inventory.Inventory',return_value=inv),patch.object(b,'request',side_effect=request),patch.object(b,'thumbnail',return_value=data.getvalue()),patch.object(self.stage,'return_value',gateway),patch('translate_labels.translate_labels',side_effect=lambda drafts,*args:drafts):
    b.run()
   self.assertEqual(len(completed),1)
   draft=completed[0]['drafts'][0]
@@ -92,7 +93,7 @@ class ProcessorRunTests(unittest.TestCase):
    # The detail has a lower raw-image score but the better final crop.
    return {'drafts':[{'title':'Landmark','caption':'Public landmark.','hashtags':'#Architecture','reason':'Same site and light',
           'photos':[{'id':pid,'alt':'Landmark','frame':{'mode':'crop','x':50,'y':20}} for pid in reversed(ids)]}]}
-  with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ,{'PHOTOSTORY_URL':'https://example.invalid','PHOTOSTORY_BATCH_TOKEN':'test-token','CODEX_GATEWAY_COMMAND':'test-gateway','PHOTOSTORY_STATE_DIR':tmp}),patch('inventory.Inventory',return_value=inv),patch.object(b,'request',side_effect=request),patch.object(b,'thumbnail',return_value=data.getvalue()),patch.object(b,'gateway',side_effect=gateway),patch('preselect.representatives',side_effect=lambda previews,*args:[(p,image,{}) for p,image in previews]),patch('translate_labels.translate_labels',side_effect=lambda drafts,*args:drafts):
+  with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ,{'PHOTOSTORY_URL':'https://example.invalid','PHOTOSTORY_BATCH_TOKEN':'test-token','PHOTOSTORY_STATE_DIR':tmp}),patch('inventory.Inventory',return_value=inv),patch.object(b,'request',side_effect=request),patch.object(b,'thumbnail',return_value=data.getvalue()),patch.object(self.stage,'return_value',gateway),patch('preselect.representatives',side_effect=lambda previews,*args:[(p,image,{}) for p,image in previews]),patch('translate_labels.translate_labels',side_effect=lambda drafts,*args:drafts):
    b.run()
   self.assertEqual(calls,[['wide','detail'],['night'],['port']])
   drafts=completed[0]['drafts']

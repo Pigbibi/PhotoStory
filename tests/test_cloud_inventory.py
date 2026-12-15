@@ -17,8 +17,9 @@ import process_batch
 
 class CloudInventoryTests(unittest.TestCase):
     def setUp(self):
-        from native_test_support import install_domain_native_entry
-        install_domain_native_entry(self, process_batch)
+        client = patch.object(process_batch, 'GatewayClient')
+        self.stage = client.start().return_value.stage_gateway
+        self.addCleanup(client.stop)
 
     def test_requests_identify_photostory_client(self):
         response = MagicMock()
@@ -65,7 +66,7 @@ class CloudInventoryTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as state, patch.dict(os.environ, {
             'PHOTOSTORY_URL': 'https://example.test', 'PHOTOSTORY_BATCH_TOKEN': 'test',
-            'CODEX_GATEWAY_COMMAND': '/unused', 'PHOTOSTORY_STATE_DIR': state,
+            'PHOTOSTORY_STATE_DIR': state,
             'PHOTOSTORY_STATE_BACKEND': 'cloudflare'}, clear=True), \
                 patch('cloud_inventory.CloudInventory', return_value=cloud), \
                 patch('inventory.Inventory', return_value=inventory), \

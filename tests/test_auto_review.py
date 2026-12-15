@@ -1,6 +1,5 @@
 import sys,unittest,tempfile
 from pathlib import Path
-from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 from auto_review import review_drafts,FIELDS,owner_preference_counters
 from PIL import Image
@@ -31,13 +30,13 @@ class AutoReviewTests(unittest.TestCase):
    result=review_drafts([self.draft],[self.screen],self.source,cwd,gateway)
    self.assertEqual(result[0]['reviewedPost']['caption'],'A coast.')
    self.assertEqual(result[0]['photoIds'],['p']);self.assertEqual(list(cwd.glob('review-*')),[])
- def test_error_or_partial_result_leaves_manual_review(self):
+ def test_partial_result_leaves_manual_review_and_gateway_errors_propagate(self):
   with tempfile.TemporaryDirectory() as tmp:
    cwd=Path(tmp);Image.new('RGB',(30,20)).save(cwd/'p.jpg')
    for result in [{}, {'needsHumanReview':False},None]:
     self.assertEqual(review_drafts([self.draft],[self.screen],self.source,cwd,lambda *args:result),[])
    def failure(*args):raise RuntimeError('private message must not be logged')
-   self.assertEqual(review_drafts([self.draft],[self.screen],self.source,cwd,failure),[])
+   with self.assertRaises(RuntimeError):review_drafts([self.draft],[self.screen],self.source,cwd,failure)
    self.assertEqual(list(cwd.glob('review-*')),[])
 
 class CroppedReviewTests(unittest.TestCase):

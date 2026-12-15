@@ -1,14 +1,11 @@
 import io
 import json
-import os
 from pathlib import Path
 import subprocess
 import sys
-import tempfile
 import unittest
 import urllib.error
 from contextlib import redirect_stdout
-from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import github_gateway as client
@@ -63,9 +60,3 @@ class FailureDiagnosticsTests(unittest.TestCase):
             batch.log_graph_failure(error)
         self.assertIn('"graph_code": "unknown"', output.getvalue())
         self.assertNotIn('SYNTHETIC_PRIVATE', output.getvalue())
-
-    def test_retired_gateway_never_executes_or_forwards_private_output(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            with patch.object(batch.subprocess, 'run') as run, self.assertRaisesRegex(batch.Stop, 'native_binding_required'):
-                batch.gateway('synthetic', [], [], {}, Path(tmp))
-            run.assert_not_called()
