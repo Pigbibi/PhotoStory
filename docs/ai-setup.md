@@ -10,7 +10,7 @@ The scanner reads bounded previews from OneDrive, and AI handles only screening,
 
 The active [GitHub Actions processor](github-actions-processor.md) supports two open-source AI configurations without installing CLI wrappers or VPS daemons:
 
-1. **Direct OpenAI or Anthropic API**: Set `OPENAI_API_KEY` (with optional `PHOTOSTORY_OPENAI_MODEL`, defaulting to `gpt-4.1-mini`) or `ANTHROPIC_API_KEY` (with optional `PHOTOSTORY_ANTHROPIC_MODEL`) when `AI_TASK_GATEWAY_URL` and `PHOTOSTORY_NATIVE_BINDING` are unset. Set `PHOTOSTORY_AI_PROVIDER` (`openai` or `anthropic`) if both keys are present.
+1. **Direct OpenAI or Anthropic API**: Set `OPENAI_API_KEY` (with optional `PHOTOSTORY_OPENAI_MODEL`, defaulting to `gpt-4.1-mini`) or `ANTHROPIC_API_KEY` (with optional `PHOTOSTORY_ANTHROPIC_MODEL`, defaulting to `claude-sonnet-5-5`) when `AI_TASK_GATEWAY_URL` and `PHOTOSTORY_NATIVE_BINDING` are unset. Set `PHOTOSTORY_AI_PROVIDER` (`openai` or `anthropic`) if both keys are present.
 2. **Generic OIDC Task Gateway**: Set `AI_TASK_GATEWAY_URL` and `PHOTOSTORY_NATIVE_BINDING` (and optional `PHOTOSTORY_SCREEN_BINDING`) to submit bounded tasks authenticated with GitHub OIDC.
 
 Both modes keep credentials isolated from image pixels and prompt inputs. If a call fails, PhotoStory never falls back silently to another paid provider.

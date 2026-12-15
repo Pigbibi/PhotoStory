@@ -13,7 +13,7 @@
 | `OPENAI_API_KEY` | GitHub Actions Secret | 调用 OpenAI Responses API（严格 JSON Schema） |
 | `PHOTOSTORY_OPENAI_MODEL` | GitHub Actions Variable | 覆盖默认的 `gpt-4.1-mini` 模型 |
 | `ANTHROPIC_API_KEY` | GitHub Actions Secret | 调用 Anthropic Messages API（`record_result` 结构化工具输出） |
-| `PHOTOSTORY_ANTHROPIC_MODEL` | GitHub Actions Variable | 覆盖默认的 Anthropic 视觉模型 |
+| `PHOTOSTORY_ANTHROPIC_MODEL` | GitHub Actions Variable | 覆盖默认的 Anthropic 视觉模型（默认 `claude-sonnet-5-5`） |
 | `PHOTOSTORY_AI_PROVIDER` | GitHub Actions Variable | 同时配置两把密钥时指定 `openai` 或 `anthropic` |
 
 直接 API 请求禁用 HTTP 重定向、限制请求与响应体上限并在本地重新校验 JSON Schema，按批同步执行。

@@ -15,7 +15,7 @@ When `AI_TASK_GATEWAY_URL` and `PHOTOSTORY_NATIVE_BINDING` are unset, `process_b
 | `OPENAI_API_KEY` | GitHub Actions Secret | Call OpenAI Responses API with strict JSON schema |
 | `PHOTOSTORY_OPENAI_MODEL` | GitHub Actions Variable | Override default `gpt-4.1-mini` model |
 | `ANTHROPIC_API_KEY` | GitHub Actions Secret | Call Anthropic Messages API using `record_result` tool output |
-| `PHOTOSTORY_ANTHROPIC_MODEL` | GitHub Actions Variable | Override default Anthropic vision model |
+| `PHOTOSTORY_ANTHROPIC_MODEL` | GitHub Actions Variable | Override default Anthropic vision model (default `claude-sonnet-5-5`) |
 | `PHOTOSTORY_AI_PROVIDER` | GitHub Actions Variable | Select `openai` or `anthropic` when both keys exist |
 
 Direct API requests disable HTTP redirects, bound payload and response sizes, enforce local JSON Schema validation, and run synchronously per batch.
