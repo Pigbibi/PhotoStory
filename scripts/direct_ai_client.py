@@ -19,7 +19,7 @@ from native_tasks import STAGES
 DEFAULT_OPENAI_URL = 'https://api.openai.com/v1/responses'
 DEFAULT_OPENAI_MODEL = 'gpt-4.1-mini'
 DEFAULT_ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages'
-DEFAULT_ANTHROPIC_MODEL = 'claude-sonnet-4-20250514'
+DEFAULT_ANTHROPIC_MODEL = 'claude-sonnet-5-5'
 ANTHROPIC_VERSION = '2023-06-01'
 ANTHROPIC_DEFAULT_MAX_TOKENS = 8192
 ANTHROPIC_LABELS_MAX_TOKENS = 16384

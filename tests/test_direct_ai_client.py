@@ -125,7 +125,7 @@ class DirectAIClientTests(unittest.TestCase):
 
             opener = Mock()
             opener.open.side_effect = send
-            client = direct.AnthropicDirectClient('ant-test-key', model='claude-sonnet-4-20250514', opener=opener)
+            client = direct.AnthropicDirectClient('ant-test-key', model='claude-sonnet-5-5', opener=opener)
             result = client.stage_gateway('group')(
                 'group prompt', [{'id': 'p1'}], [image], SAMPLE_SCHEMA, cwd,
             )
@@ -287,6 +287,9 @@ class DirectAIClientTests(unittest.TestCase):
         })
         self.assertIsInstance(client, direct.AnthropicDirectClient)
         self.assertEqual(client.model, 'claude-3-7-sonnet-latest')
+
+        client = direct.direct_client_from_env({'ANTHROPIC_API_KEY': 'ant-two'})
+        self.assertEqual(client.model, 'claude-sonnet-5-5')
 
         with self.assertRaises(direct.DirectAIError):
             direct.direct_client_from_env({'OPENAI_API_KEY': 'sk-one', 'PHOTOSTORY_AI_PROVIDER': 'unknown'})
