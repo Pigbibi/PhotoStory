@@ -30,6 +30,7 @@ jobs:
   inspect_runtime:
     if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.inspect_runtime == true
     runs-on: ubuntu-latest
+    environment: main-credentials
     timeout-minutes: 5
     permissions:
       contents: read
@@ -45,6 +46,7 @@ jobs:
   process:
     if: inputs.inspect_runtime != true && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.PHOTOSTORY_PROCESSOR_ENABLED == 'true') && inputs.gateway_qualification != true && (inputs.qualification_stage == '' || inputs.qualification_stage == 'screen')
     runs-on: ubuntu-latest
+    environment: main-credentials
     timeout-minutes: 180
     permissions:
       contents: read
