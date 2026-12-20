@@ -16,8 +16,8 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "vite": "^8.4.2",
-    "wrangler": "^4.173.1"
+    "vite": "^8.4.4",
+    "wrangler": "^4.175.0"
   },
   "overrides": {
     "sharp": "0.35.5",
