@@ -1,0 +1,629 @@
+/* The postcard: signed-out page, draft stack and review desk. */
+
+/* Signed out: the front and back of one card, overlapping on the desk. */
+.welcome {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  max-width: 1328px;
+  margin: 10px auto 24px;
+}
+
+.welcome-front {
+  grid-area: 1 / 4 / 2 / 13;
+  padding: 16px;
+  background: #fdfdfb;
+  box-shadow: var(--shadow);
+  transform: rotate(1.4deg);
+}
+
+.welcome-front img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  object-position: 50% 60%;
+}
+
+.welcome-back {
+  grid-area: 1 / 1 / 2 / 8;
+  align-self: end;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 340px 0 -76px;
+  padding: 32px 0;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  transform: rotate(-1.2deg);
+}
+
+.welcome-message,
+.welcome-address {
+  min-width: 0;
+  padding: 0 32px;
+}
+
+.welcome-message h1 {
+  margin: 0;
+  font-size: 1.85rem;
+  font-weight: 700;
+  line-height: 1.28;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+/* Chinese headlines break after punctuation, not inside a word. */
+.welcome-message h1:lang(zh) {
+  word-break: keep-all;
+}
+
+.welcome-message p {
+  margin: 14px 0 0;
+  color: var(--ink-secondary);
+  line-height: 1.6;
+}
+
+.welcome-address {
+  display: flex;
+  flex-direction: column;
+  border-inline-start: 1px solid var(--border-strong);
+}
+
+.welcome-address .button {
+  min-height: 50px;
+  margin-top: 28px;
+  white-space: normal;
+}
+
+.address-line {
+  min-height: 48px;
+  margin: 0;
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px solid var(--border-strong);
+  background: transparent;
+  text-align: start;
+}
+
+button.address-line:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* The drafts in this view, beside the view heading. */
+.workspace {
+  display: grid;
+  gap: 14px;
+}
+
+.draft-stack {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+}
+
+.draft-stack h1 {
+  flex: none;
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.contact-count {
+  margin-inline-start: 0.4em;
+  color: var(--muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.draft-row-list {
+  display: flex;
+  flex: 1;
+  gap: 10px;
+  min-width: 0;
+  overflow-x: auto;
+  padding: 4px;
+}
+
+.draft-row {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 11px;
+  max-width: 260px;
+  min-height: 62px;
+  padding: 6px;
+  padding-inline-end: 16px;
+  border: 0;
+  background: transparent;
+  text-align: start;
+}
+
+.draft-row:hover {
+  background: var(--surface-elevated);
+}
+
+.draft-row[aria-pressed="true"] {
+  background: var(--surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+}
+
+.draft-row img {
+  flex: none;
+  width: 74px;
+  height: 50px;
+  object-fit: cover;
+  border: 3px solid #fdfdfb;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.draft-row img.flagged {
+  outline: 2px dashed var(--warn-ink);
+}
+
+.draft-row span {
+  min-width: 0;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.draft-row small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 400;
+}
+
+.draft-stack > .text-button {
+  flex: none;
+}
+
+.queue-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  margin: 0 0 12px;
+  font-size: 0.92rem;
+}
+
+.queue-facts div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+}
+
+.queue-facts dt {
+  color: var(--muted);
+}
+
+.queue-facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.queue-facts .text-button {
+  padding: 0;
+  font-size: inherit;
+  text-align: start;
+}
+
+/* The open card. It fills the window, and grows when warnings or a form need room. */
+.postcard {
+  display: grid;
+  grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+  min-height: calc(100dvh - 170px);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.canvas {
+  --stage-height: max(360px, calc(100dvh - 268px));
+  display: grid;
+  grid-template: minmax(0, auto) auto / auto minmax(0, 1fr);
+  align-content: space-between;
+  min-width: 0;
+  background: var(--surface-recessed);
+}
+
+.filmstrip {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: calc(var(--stage-height) + 24px);
+  padding: 18px 6px 6px 16px;
+  overflow-y: auto;
+}
+
+.filmstrip button {
+  position: relative;
+  flex: none;
+  width: 64px;
+  padding: 0;
+  border: 0;
+  background: #ffffff;
+}
+
+.filmstrip button.selected {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.filmstrip button.has-review-concern::after {
+  content: "!";
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-end: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #7a4c06;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+}
+
+.filmstrip img {
+  width: 64px;
+  height: auto;
+  background: #ffffff;
+}
+
+.mat {
+  grid-column: 2;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 18px 20px 6px;
+}
+
+.main-photo {
+  width: min(100%, calc(var(--stage-height) * var(--photo-ratio, 0.8)));
+  height: auto;
+  aspect-ratio: var(--photo-ratio, 4 / 5);
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 12px 26px -14px rgba(0, 0, 0, 0.5);
+}
+
+.ig-preview-card .main-photo {
+  --stage-height: max(300px, calc(100dvh - 440px));
+  margin-inline: auto;
+  box-shadow: none;
+}
+
+.photo-bar {
+  grid-column: 1 / -1;
+  padding: 4px 18px 6px;
+}
+
+.photo-bar fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 18px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.tool-row,
+.tool-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 18px;
+}
+
+.photo-bar .tool-row button,
+.photo-bar .tool-row fieldset select {
+  width: auto;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.9rem;
+}
+
+.tool-row button:hover:not(:disabled) {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+.tool-row button[aria-pressed="true"] {
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 8px;
+}
+
+.crop-row label {
+  flex: 1 1 180px;
+  color: var(--ink-secondary);
+  font-size: 0.86rem;
+}
+
+.crop-row input {
+  display: block;
+}
+
+.crop-row p {
+  flex-basis: 100%;
+  margin: 6px 0 8px;
+}
+
+/* Message side */
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+  padding: 28px 34px 24px;
+}
+
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.card-head .title-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.editor .title-input,
+.editor .message-label textarea,
+.editor .address-label textarea {
+  padding: 4px 0;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+}
+
+.editor .title-input {
+  border-bottom: 1px solid transparent;
+  font-size: 1.45rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.editor .title-input:hover:not(:read-only),
+.editor .title-input:focus {
+  border-bottom-color: var(--border-strong);
+}
+
+.editor textarea {
+  resize: none;
+  field-sizing: content;
+}
+
+.editor .message-label textarea {
+  min-height: 129px;
+  padding: 0;
+  background-image: repeating-linear-gradient(transparent 0 42px, var(--border-strong) 42px 43px);
+  background-attachment: local;
+  font: 400 1.6rem/43px var(--serif);
+}
+
+.editor .address-label textarea {
+  min-height: 0;
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.selection-reason {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.selection-reason:empty {
+  display: none;
+}
+
+/* The approval line opens the closing block at the foot of the card. */
+.editor .approval-line {
+  margin-top: auto;
+}
+
+.postage {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  direction: ltr;
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.55)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
+}
+
+.stamp {
+  width: 92px;
+  height: 110px;
+  padding: 7px;
+  background: #ffffff;
+  --holes: radial-gradient(circle 4px at center, #0000 98%, #000) -5.75px -5.5px / 11.5px 11px;
+  -webkit-mask: linear-gradient(#000 0 0) center / calc(100% - 12px) calc(100% - 12px) no-repeat, var(--holes);
+  mask: linear-gradient(#000 0 0) center / calc(100% - 12px) calc(100% - 12px) no-repeat, var(--holes);
+}
+
+.stamp img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.postmark {
+  z-index: 1;
+  width: 176px;
+  margin-inline-end: -40px;
+  color: var(--accent);
+  opacity: 0.6;
+  transform: rotate(-9deg);
+}
+
+.postmark circle,
+.postmark path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-dasharray: 5 6;
+}
+
+.postmark text {
+  fill: currentColor;
+  font: 700 12px "Archivo", sans-serif;
+  text-anchor: middle;
+}
+
+.is-approved .postmark {
+  opacity: 1;
+  animation: postmark 0.28s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+.is-approved .postmark circle,
+.is-approved .postmark path {
+  stroke-dasharray: none;
+}
+
+@keyframes postmark {
+  from {
+    opacity: 0;
+    transform: rotate(-9deg) scale(1.6);
+  }
+}
+
+@media (max-width: 1080px) {
+  .card-head .postmark {
+    display: none;
+  }
+
+  .welcome-front {
+    grid-column: 1 / -1;
+  }
+
+  .welcome-back {
+    grid-column: 1 / 11;
+  }
+}
+
+@media (max-width: 820px) {
+  .welcome {
+    display: block;
+    margin-top: 0;
+  }
+
+  .welcome-front {
+    padding: 8px;
+    transform: rotate(-1.4deg);
+  }
+
+  .welcome-back {
+    position: relative;
+    display: block;
+    margin: -30px 4px 24px;
+    padding: 34px 0 20px;
+    transform: rotate(0.8deg);
+  }
+
+  .welcome-message,
+  .welcome-address {
+    padding: 0 20px;
+    border: 0;
+  }
+
+  .welcome-message h1 {
+    font-size: 1.65rem;
+  }
+
+  .welcome-address .button {
+    margin-top: 20px;
+  }
+
+  .welcome-address .postage {
+    position: absolute;
+    inset-block-start: -56px;
+    inset-inline-end: 16px;
+  }
+
+  .stamp {
+    width: 69px;
+    height: 88px;
+  }
+
+  .postmark {
+    width: 130px;
+    margin-inline-end: -30px;
+  }
+
+  .draft-stack {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 12px;
+  }
+
+  .draft-row-list {
+    order: 3;
+    flex: 1 0 100%;
+  }
+
+  .postcard {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    margin-inline: -14px;
+  }
+
+  .canvas {
+    --stage-height: 56dvh;
+    display: block;
+  }
+
+  .filmstrip {
+    flex-direction: row;
+    padding: 12px 14px 6px;
+    overflow: auto hidden;
+  }
+
+  .filmstrip button,
+  .filmstrip img {
+    width: 52px;
+  }
+
+  .mat {
+    padding: 10px 24px 4px;
+  }
+
+  .photo-bar {
+    padding: 4px 14px 6px;
+  }
+
+  .editor {
+    padding: 20px 16px 22px;
+  }
+
+  .card-head .postmark {
+    display: block;
+  }
+
+  .editor .message-label textarea {
+    font-size: 1.35rem;
+  }
+
+  .publication {
+    margin-inline: -14px;
+    padding: 18px 16px;
+  }
+
+  .prefs-dot,
+  .prefs-theme-name {
+    display: none;
+  }
+}

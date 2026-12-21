@@ -52,7 +52,6 @@ export default function History({api,onOpenDraft}){
  return <section className="settings-panel history-panel">
   <div className="history-head">
    <div>
-    <h2>{t('Publication history')}</h2>
     <p className="muted">{t('Published records remain after Instagram deletion or temporary image cleanup.')}</p>
    </div>
    <div className="history-actions">
