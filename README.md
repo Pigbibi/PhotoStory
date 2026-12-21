@@ -15,8 +15,8 @@ Each draft is reviewed as a postcard: photo on one side, message and hashtags on
 the other, with a postmark that becomes solid on approval. The demo mode uses a
 built-in AI-generated image. See the [design record](docs/design.md).
 
-Recorded photo-review flags, when present, give their matching thumbnail a dashed
-outline; the warning opens that photo and follows its ID
+Recorded photo-review flags, when present, mark their matching thumbnail with a
+warning badge; the warning opens that photo and follows its ID
 when reordered. No flag is inferred from the image or caption by the frontend.
 
 - [What it does](#what-it-does)

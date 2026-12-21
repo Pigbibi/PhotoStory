@@ -1,7 +1,9 @@
 import History from './History.jsx';
 import PostcardArt from './postcard-art.jsx';
-import {Publishing, nextOwnerWindow} from './Publishing.jsx';
-import {LANGUAGES,localizedDraftText} from './i18n-core.mjs';
+import Editor from './Editor.jsx';
+import Welcome from './Welcome.jsx';
+import {DraftStack,QueueFacts} from './DraftStack.jsx';
+import {LANGUAGES} from './i18n-core.mjs';
 import {I18nProvider,useI18n} from "./i18n.jsx";
 import {ThemeProvider,useTheme} from "./theme.jsx";
 import React, { lazy, Suspense, useState, useEffect, useRef } from "react";
@@ -9,9 +11,8 @@ import { createRoot } from "react-dom/client";
 import { reviewDraft } from "../worker/review.mjs";
 const LifecycleSettings = lazy(() => import('./LifecycleSettings.jsx'));
 import "./style.css";
-import {frameStyle,photoFrame} from "../worker/framing.mjs";
-import {aspects,feedbackCategories} from "../worker/vocabulary.mjs";
-import { OUTAGE_MESSAGE, currentDraft, showExport, showOutage } from './view-state.mjs';
+import "./postcard.css";
+import { OUTAGE_MESSAGE, currentDraft, showOutage } from './view-state.mjs';
 const demoDraft = {
   id: "demo-coast",
   title: "海边的慢时光",
@@ -90,10 +91,9 @@ function PreferencesMenu() {
       aria-controls={open?"preferences-menu":undefined}
       onClick={()=>setOpen(value=>!value)}
     >
-      <span className="prefs-globe" aria-hidden="true">🌐</span>
       <span className="prefs-summary">{LANGUAGES[locale]}</span>
       <span className="prefs-dot" aria-hidden="true">·</span>
-      <span className="prefs-summary">{t(THEME_LABELS[theme]||THEME_LABELS.system)}</span>
+      <span className="prefs-summary prefs-theme-name">{t(THEME_LABELS[theme]||THEME_LABELS.system)}</span>
     </button>
     {open && <div className="prefs-menu" id="preferences-menu" role="group" aria-label={t("界面与语言")}>
       <fieldset className="prefs-group">
@@ -213,7 +213,9 @@ function App() {
   };
   const filtered = drafts.filter((d) => inView(d, view)),
     current = currentDraft(filtered, selected),
-    outage = showOutage({ loadFailed, demo, drafts, view });
+    outage = showOutage({ loadFailed, demo, drafts, view }),
+    // The draft stack carries the view heading; every other screen shows it alone.
+    stacked = !outage && window.location.pathname === "/" && filtered.length > 0;
   return (
     <>
       <a className="skip-link" href="#main">{t("跳到主要内容")}</a>
@@ -228,8 +230,7 @@ function App() {
             }
           }}
         >
-          <img className="brand-icon" src="/favicon.svg" alt="" width="32" height="32" />
-          <span>PhotoStory</span>
+          PhotoStory
         </a>
         {session?.user || demo ? (
           <nav aria-label={t("主导航")}>
@@ -287,13 +288,8 @@ function App() {
         </div>
       </header>
       <main id="main" data-view={view}>
-        {(session?.user || demo || view === "settings") && (
-          <section className="intro">
-            <h1>
-              {t(viewOf(view)?.label || "")}
-              {viewOf(view)?.status && filtered.length > 0 && <span className="contact-count">{filtered.length}</span>}
-            </h1>
-          </section>
+        {(session?.user || demo || view === "settings") && !stacked && window.location.pathname === "/" && (
+          <section className="intro"><h1>{t(viewOf(view)?.label || "")}</h1></section>
         )}
         {session?.user && session.publishingIssue && !demo && <div className="notice" role="alert">
           <p>{t(session.publishingIssue.failure?.category==='authorization'?'Instagram authorization needs attention':'Instagram publication needs attention')}</p>
@@ -326,59 +322,21 @@ function App() {
             <PostcardArt kind="loading" />
           </div>
         ) : !session?.user && !demo ? (
-          <section className="welcome">
-            <div className="welcome-copy">
-              <p className="welcome-brand">PhotoStory</p>
-              <h1>{t("慢慢挑，喜欢了再分享。")}</h1>
-              <p className="welcome-lede">{t("从 OneDrive 限定范围挑选风景照，起草配文并经 AI 复核；每篇由你亲手批准后才进入发布队列。")}</p>
-              <div className="welcome-actions">
-                <a className="button primary" href="/auth/github/start">{t("使用 GitHub 登录")}</a>
-                <button type="button" className="button secondary" onClick={startDemo}>{t("先体验审核流程")}</button>
-              </div>
-              <ol className="welcome-steps">
-                <li><b>1</b><span>{t("待审核")}</span></li>
-                <li><b>2</b><span>{t("批准草稿")}</span></li>
-                <li><b>3</b><span>{t("发布队列")}</span></li>
-              </ol>
-              <p className="muted welcome-fine">{t("示意图片由 AI 生成。真实照片仅登录后可见。")}</p>
-              {session && !session.githubConfigured && (
-                <p className="setup-hint">{t("首次部署：请在「连接设置」完成 GitHub 应用配置。")}</p>
-              )}
-            </div>
-            <div className="welcome-media">
-              <img
-                src="/demo-coast.webp"
-                width="1448"
-                height="1086"
-                alt={t("AI 生成的海岸示意图，不是用户照片")}
-              />
-            </div>
-          </section>
+          <Welcome session={session} startDemo={startDemo} />
         ) : (
           <>
           {view === "queue" && session?.user && !demo && (
-            <section className="queue-summary" aria-label={t("发布队列")}>
-              <div className="sum-card">
-                <span className="sum-label">{t("发布模式")}</span>
-                <strong>{session.publishingSchedule?.publishMode === "automatic" ? t("严格 AI 自动发布") : t("人工发布（默认）")}</strong>
-              </div>
-              <div className="sum-card">
-                <span className="sum-label">{t("发布节奏")}</span>
-                <strong>{nextOwnerWindow(session.publishingSchedule) ? date(nextOwnerWindow(session.publishingSchedule)) : t("尚未设置")}</strong>
-              </div>
-              <div className="sum-card">
-                <span className="sum-label">Instagram</span>
-                <strong className={session.instagram?.connected ? "sum-ok" : ""}>
-                  {session.instagram?.connected && session.instagram?.username
-                    ? t("已连接：@{username}", {username: session.instagram.username})
-                    : session.instagram?.configured
-                      ? t("连接 Instagram")
-                      : t("请先配置 Instagram 应用及回调地址。")}
-                </strong>
-              </div>
-            </section>
+            <QueueFacts session={session} onSettings={() => setView("settings")} />
           )}
           <div className="workspace">
+            {filtered.length > 0 && <DraftStack
+              title={viewOf(view)?.label}
+              drafts={filtered}
+              selectedId={current?.id}
+              demo={demo}
+              onSelect={setSelected}
+              onSettings={() => setView("settings")}
+            />}
             {current ? (
               <Editor
                 key={current.id + ":" + current.version}
@@ -405,48 +363,6 @@ function App() {
                 >{t("打开连接设置")}</button>}
               </div>
             )}
-            <aside>
-              <h2>{t("主题草稿")}</h2>
-              {filtered.map((d) => {
-                const hasFlag = d.strictReviewEvidence?.screens?.some((s) => Array.isArray(s?.flags) && s.flags.length > 0);
-                return (
-                <button
-                  key={d.id}
-                  className={
-                    "draft-row " + (d.id === current?.id ? "selected" : "")
-                  }
-                  aria-pressed={d.id === current?.id}
-                  onClick={() => setSelected(d.id)}
-                >
-                  <img
-                    className={hasFlag ? "flagged" : ""}
-                    src={
-                      demo ? "/demo-coast.webp" : "/api/photos/" + d.photos[0].id
-                    }
-                    alt=""
-                  />
-                  <span>
-                    {localizedDraftText(d,'title',locale)}
-                    <small>
-                      {t("{count} 张",{count:d.photos.length})}{" · "}
-                      {t(DRAFT_STATUS[d.status]||"")}
-                    </small>
-                  </span>
-                </button>
-                );
-              })}
-              {!filtered.length && (
-                <p className="muted">
-                  {t(viewOf(view)?.emptyList || "")}
-                </p>
-              )}
-              {!demo && (
-                <button
-                  className="text-button"
-                  onClick={() => setView("settings")}
-                >{t("管理照片来源")}</button>
-              )}
-            </aside>
           </div>
           </>
         )}
@@ -462,311 +378,22 @@ function App() {
     </>
   );
 }
-const feedbackLabels={not_scenery:'不是景点或风景',wrong_place_time:'地点或时间不符',incoherent:'照片主题不连贯',weak_cover:'封面或构图较弱',inaccurate_caption:'文案或标签不准确',ordinary:'普通或重复',other:'其他原因'};
 // The draft status each view shows, and the words it shows when empty. Keeping
 // them together means selecting a view, labelling it and filtering it can no
 // longer disagree.
 const VIEWS=[
   {id:'review',label:'待审核',status:'draft',
-    emptyList:'还没有待审核草稿。连接 OneDrive 后可创建第一批选片任务。',
     emptyTitle:'从一次旅行开始。',emptyBody:'先连接照片来源，再让 Codex 整理一组你愿意分享的故事。'},
   {id:'queue',label:'发布队列',status:'approved',
-    emptyList:'还没有批准的草稿。',
     emptyTitle:'慢慢挑，喜欢了再分享。',emptyBody:'先连接照片来源，再让 Codex 整理一组你愿意分享的故事。'},
   {id:'history',label:'Publication history'},
   {id:'trash',label:'回收站',status:'trash',
-    emptyList:'回收站是空的。',
     emptyTitle:'回收站里没有草稿。',emptyBody:'不采用的草稿会在这里保留 30 天，期间可以恢复。'},
   {id:'settings',label:'连接设置'},
 ];
 const viewOf=id=>VIEWS.find(v=>v.id===id);
 const inView=(draft,id)=>{const status=viewOf(id)?.status;return Boolean(status)&&draft.status===status;};
-const DRAFT_STATUS={draft:'待审核',approved:'已批准',trash:'回收站'};
 const JOB_STATUS={pending:'等待处理器',running:'处理中',complete:'已完成',failed:'处理失败，未自动重试',cancelled:'已停止后续批次',limited:'已达到本次分析上限，剩余照片留到下个周期'};
-const ASPECT_LABELS={'4:5':'4:5 竖版','1:1':'1:1 方形','3:2':'3:2 横版'};
-// Labels are UI copy; the codes themselves come from the shared vocabulary so a
-// new aspect or feedback category cannot silently render as blank.
-const feedbackLabelsFor=()=>Object.fromEntries(feedbackCategories.map(code=>[code,feedbackLabels[code]]));
-/** Postage and postmark. The mark is dashed until the draft is approved; the status text is elsewhere. */
-function Stamp({ src }) {
-  return (
-    <div className="postage" aria-hidden="true">
-      <svg className="postmark" viewBox="0 0 220 120">
-        <circle cx="62" cy="60" r="54" />
-        <circle cx="62" cy="60" r="38" />
-        <text x="62" y="64">PhotoStory</text>
-        <path d="M120 34q12-9 24 0t24 0 24 0 24 0M120 54q12-9 24 0t24 0 24 0 24 0M120 74q12-9 24 0t24 0 24 0 24 0" />
-      </svg>
-      <span className="stamp"><img key={src} src={src} alt="" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} /></span>
-    </div>
-  );
-}
-function Editor({ draft, relatedDrafts=[], demo, busy, update, onPublication, publishingEnabled, publishingSchedule, onPublishingSettings }) {
-  const locked=Boolean(draft.publication&&draft.publication.status!=='prepared');
-  busy=busy||locked;
-  const {t,date,locale}=useI18n();
-  const [form, setForm] = useState(structuredClone(draft)),
-    [index, setIndex] = useState(0),
-    [photoFailedId, setPhotoFailedId] = useState(''),
-    [rejecting,setRejecting]=useState(false),[feedbackCategory,setFeedbackCategory]=useState(''),[feedbackNote,setFeedbackNote]=useState(''),
-    [exporting,setExporting]=useState(false),[exportProgress,setExportProgress]=useState(''),[exportError,setExportError]=useState(false),
-    [feedPreview,setFeedPreview]=useState(false);
-  const download=async()=>{
-    setExporting(true);setExportError(false);setExportProgress('');
-    try{const {exportDraft}=await import('./export.mjs');await exportDraft(draft,(done,total)=>setExportProgress(`${done}/${total}`));}
-    catch(err){setExportError(true);console.warn('PhotoStory export: '+(['source_unavailable','source_changed','original_format','original_too_large','original_too_small','approval_required','version_conflict','reauthorization_required'].includes(err?.message)?err.message:'export_failed'));}
-    finally{setExporting(false);}
-  };
-  const content=({publication,...value})=>value;
-  const dirty = JSON.stringify(content(form)) !== JSON.stringify(content(draft)),
-    photo = form.photos[index] || form.photos[0],
-    currentFrame = photoFrame(photo.frame),
-    mainFrame = frameStyle(form.aspect,photo.frame);
-  // Review receipts name photo IDs; positions change when the owner reorders.
-  // Display recorded concerns only. Do not infer risk from an alt or caption.
-  const reviewConcerns = new Map();
-  const reviewScreens = draft.strictReviewEvidence?.screens;
-  for (const screen of Array.isArray(reviewScreens) ? reviewScreens : []) {
-    const flags = Array.isArray(screen?.flags)
-      ? screen.flags.filter(flag => typeof flag === 'string' && flag.trim()) : [];
-    if (flags.length && form.photos.some(p => p.id === screen.id)) {
-      reviewConcerns.set(screen.id, flags);
-    }
-  }
-  const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
-  const setFrame = patch => set("photos",form.photos.map(p=>p.id===photo.id?{...p,frame:{...photoFrame(p.frame),...patch}}:p));
-  const move = (delta) => {
-    const dest = index + delta;
-    if (dest < 0 || dest >= form.photos.length) return;
-    const photos = [...form.photos];
-    [photos[index], photos[dest]] = [photos[dest], photos[index]];
-    set("photos", photos);
-    setIndex(dest);
-  };
-  const photoNode = (
-    <img
-      key={photo.id}
-      className="main-photo"
-      style={{...mainFrame,"--photo-ratio":mainFrame.aspectRatio}}
-      src={demo ? "/demo-coast.webp" : "/api/photos/" + photo.id}
-      alt={photo.alt}
-      onLoad={() => setPhotoFailedId('')}
-      onError={() => setPhotoFailedId(photo.id)}
-    />
-  );
-  return (
-    <>
-      <article className={draft.status==='approved' ? "postcard is-approved" : "postcard"}>
-      <section className="canvas" aria-label={t("照片预览")}>
-        <div className="loupe-bar">
-          <span className="loupe-frame">{String(index + 1).padStart(2, "0")} / {String(form.photos.length).padStart(2, "0")}</span>
-          <button
-            type="button"
-            className={"preview-toggle" + (feedPreview ? " is-active" : "")}
-            aria-pressed={feedPreview}
-            onClick={() => setFeedPreview((v) => !v)}
-          >{feedPreview ? t("返回明信片编辑") : t("预览发布效果")}</button>
-          <div className="framing-toggle" role="group" aria-label={t("整组构图")}>
-            <button
-              type="button"
-              className={currentFrame.mode === "fit" ? "is-active" : ""}
-              aria-pressed={currentFrame.mode === "fit"}
-              disabled={draft.status === "trash" || busy}
-              onClick={() => setFrame({mode:"fit"})}
-            >{t("完整照片")}</button>
-            <button
-              type="button"
-              className={currentFrame.mode === "crop" ? "is-active" : ""}
-              aria-pressed={currentFrame.mode === "crop"}
-              disabled={draft.status === "trash" || busy}
-              onClick={() => setFrame({mode:"crop"})}
-            >{t("裁满 {aspect}",{aspect:form.aspect || "4:5"})}</button>
-          </div>
-        </div>
-        <div className="mat">
-          {feedPreview ? (
-            <div className="ig-preview-card">
-              <div className="ig-preview-head">
-                <span className="ig-avatar" aria-hidden="true">PS</span>
-                <strong>PhotoStory</strong>
-                <span className="muted">{form.aspect || "4:5"}</span>
-              </div>
-              {photoNode}
-              <div className="ig-preview-body">
-                {localizedDraftText(form,'title',locale) && <p className="ig-preview-title" dir="auto">{localizedDraftText(form,'title',locale)}</p>}
-                <p className="ig-preview-caption" dir="auto">{form.caption}</p>
-                {form.hashtags && <p className="ig-preview-tags" dir="auto">{form.hashtags}</p>}
-              </div>
-            </div>
-          ) : (
-            photoNode
-          )}
-        </div>
-        {photoFailedId === photo.id && <p className="review-warning" role="alert">{t("图片存储暂不可用，请检查 R2 连接。")}</p>}
-        {form.photos.length > 1 && <div className="filmstrip">
-          {form.photos.map((p, i) => (
-            <button
-              key={p.id}
-              className={[i === index ? "selected" : "", reviewConcerns.has(p.id) ? "has-review-concern" : ""].filter(Boolean).join(' ')}
-              onClick={() => setIndex(i)}
-              aria-label={t("查看第 {count} 张照片",{count:i+1})}
-              aria-pressed={i === index}
-              aria-describedby={reviewConcerns.has(p.id) ? `photo-review-${i}` : undefined}
-            >
-              <img
-                src={demo ? "/demo-coast.webp" : "/api/photos/" + p.id}
-                alt={p.alt}
-                style={frameStyle(form.aspect,p.frame)}
-              />
-              <span>
-                {i + 1}
-                {i === 0 ? t(" · 封面") : ""}
-              </span>
-            </button>
-          ))}
-        </div>}
-        <details className="adjust">
-        <summary>{t("整组构图")}</summary>
-        <fieldset className="framing" aria-label={t("整组构图")} disabled={draft.status==='trash'||busy}>
-          <div className="date-fields">
-            <label>{t("统一尺寸")}<select value={form.aspect||'4:5'} onChange={e=>set('aspect',e.target.value)}>
-              {aspects.map(value=><option key={value} value={value}>{t(ASPECT_LABELS[value]||value)}</option>)}
-            </select></label>
-            <label>{t("当前照片")}<select value={currentFrame.mode} onChange={e=>setFrame({mode:e.target.value})}>
-              <option value="fit">{t("完整保留 · 白色留边")}</option><option value="crop">{t("裁剪填满")}</option>
-            </select></label>
-          </div>
-          {currentFrame.mode==='crop' && <div className="date-fields">
-            <label>{t("水平位置")}<input dir="ltr" type="range" min="0" max="100" value={currentFrame.x} onChange={e=>setFrame({x:Number(e.target.value)})}/></label>
-            <label>{t("垂直位置")}<input dir="ltr" type="range" min="0" max="100" value={currentFrame.y} onChange={e=>setFrame({y:Number(e.target.value)})}/></label>
-          </div>}
-          <p className="muted">{t("同一篇使用统一画布。逐张检查裁剪后的主体；留边模式保留完整画面。这里只保存构图参数和预览，正式发布图仍需从 OneDrive 原图生成。")}</p>
-        </fieldset>
-        {draft.status!=='trash' && <div className="photo-tools" inert={locked}>
-          <button onClick={() => move(-1)} disabled={index === 0}>{t("前移")}</button>
-          <button
-            onClick={() => move(1)}
-            disabled={index === form.photos.length - 1}
-          >{t("后移")}</button>
-          <button
-            onClick={() => {
-              set(
-                "photos",
-                form.photos.filter((_, i) => i !== index),
-              );
-              setIndex(0);
-            }}
-            disabled={form.photos.length === 1}
-          >{t("移出这篇")}</button>
-        </div>}
-        </details>
-        {!demo && <p className="muted">{t("照片为私有预览。原始文件保留在 OneDrive。")}</p>}
-        <p className="selection-reason">{localizedDraftText(form,'reason',locale)}</p>
-      </section>
-      <section className="editor" aria-label={t("帖子编辑")}>
-        <Stamp src={demo ? "/demo-coast.webp" : "/api/photos/" + form.photos[0].id} />
-        <label className="title-label">{t("主题")}<input
-            className="title-input"
-            dir="auto"
-            readOnly={draft.status==='trash'||locked}
-            value={localizedDraftText(form,'title',locale)}
-            maxLength={160}
-            onChange={(e) => setForm(f=>({...f,title:e.target.value,translations:undefined}))}
-          />
-        </label>
-        {draft.status==='approved' && draft.approvalSource==='owner_scheduled_v1' && <p className="muted">{t(publishingSchedule?.publishMode==='automatic'?"已由你批准，正等待排期发布。":"已批准，保留在发布队列中。")}</p>}
-        <label className="message-label">{t("文案")}<textarea dir="auto"
-            value={form.caption}
-            readOnly={draft.status==='trash'||locked}
-            rows={4}
-            maxLength={1800}
-            onChange={(e) => set("caption", e.target.value)}
-          />
-        </label>
-        <label className="address-label">
-          Hashtags
-          <textarea dir="auto"
-            value={form.hashtags}
-            readOnly={draft.status==='trash'||locked}
-            rows={3}
-            maxLength={350}
-            onChange={(e) => set("hashtags", e.target.value)}
-          />
-        </label>
-        {draft.status==='trash'?<>
-          <p>{t("保留至 {date}，之后在启用清理时移除。",{date:date(draft.trashedAt+30*86400000)})}</p>
-          {draft.ownerFeedback&&<p>{t('不采用原因')}：{t(feedbackLabels[draft.ownerFeedback.category]||'其他原因')}{draft.ownerFeedback.note?` · ${draft.ownerFeedback.note}`:''}</p>}
-          <button className="button primary" disabled={busy} onClick={()=>update(draft,'restore')}>{t("恢复到待审核")}</button>
-        </>:<>
-        {(draft.approvalSource==='strict_ai_v1' || reviewConcerns.size>0 || draft.crossReview?.duplicateIds?.length>0 || draft.crossReview?.captionGrounded===false || draft.crossReview?.locationGrounded===false || draft.crossReview?.status==='unavailable' || (draft.crossReview?.status==='checked' && draft.crossReview.captionGrounded===null)) && (
-          <div className="ai-review-panel">
-            <div className="ai-review-head">
-              <span className="ai-review-badge">{t("严格 AI 自动审核")}</span>
-              {draft.status==='approved' && draft.approvalSource==='strict_ai_v1' && <span className="ai-review-status">{t("由严格 AI 自动审核批准")}</span>}
-            </div>
-            {form.photos.map((p, i) => reviewConcerns.has(p.id) ? <div key={p.id} className="review-warning photo-review-concern">
-              <button type="button" className="text-button" onClick={() => setIndex(i)}>{t("Review concern · photo {count}", {count:i+1})}</button>
-              <p id={`photo-review-${i}`}>{t("Recorded review concern: {flags}. Check this photo before approval.", {flags:reviewConcerns.get(p.id).join(', ')})}</p>
-            </div> : null)}
-            {draft.crossReview?.duplicateIds?.length>0 && <p className="review-warning" role="alert">{t("疑似与「{titles}」拍摄同一画面；请只批准要保留的一篇。",{titles:draft.crossReview.duplicateIds.map(id=>relatedDrafts.find(x=>x.id===id)?.title||id).join('、')})}</p>}
-            {draft.crossReview?.captionGrounded===false && <p className="review-warning" role="alert">{t("文案或标签含有画面未能证实的细节，请核对并修改。")}</p>}
-            {draft.crossReview?.locationGrounded===false && <p className="review-warning" role="alert">{t("地点或站名与画面证据可能不符，请逐字核对标牌。")}</p>}
-            {draft.crossReview?.status==='unavailable' && <p className="review-warning" role="alert">{t("跨草稿和文案核对未完成，请人工检查后再批准。")}</p>}
-            {draft.crossReview?.status==='checked' && draft.crossReview.captionGrounded===null && <p className="review-warning" role="alert">{t("文案修改后尚未重新核对，请人工检查地点和事实。")}</p>}
-          </div>
-        )}
-        <p className="approval-line">{t("发布前逐张看一遍：人物、隐私、位置和文案。AI 可能漏看。")}</p>
-        <div className="decision-group">
-          <button
-            className="button primary approve"
-            disabled={busy || dirty || draft.status === "approved"}
-            onClick={() => update(form, "approve")}
-          >
-            {draft.status === "approved" ? t("草稿已批准") : t("批准草稿")}
-          </button>
-          <div className="decision-secondary">
-            <button
-              className="button secondary"
-              disabled={busy || !dirty}
-              onClick={() => update(form, "save")}
-            >{t("保存修改")}</button>
-            {draft.status === "approved" && (
-              <button
-                className="button secondary"
-                disabled={busy}
-                onClick={() => update(form, "return")}
-              >{t("退回待审核")}</button>
-            )}
-            {!rejecting && (
-              <button
-                className="quiet-action"
-                disabled={busy || dirty}
-                onClick={() => setRejecting(true)}
-              >{t("不采用，移入回收站")}</button>
-            )}
-          </div>
-        </div>
-        {showExport(draft) && <>
-          <button className="button secondary" disabled={demo||busy||dirty||exporting} onClick={download}>{exporting?t('正在生成…')+' '+exportProgress:t('下载成品 ZIP')}</button>
-          <p className="muted">{t('从已批准原图生成统一 1080px 宽 JPEG，不保留 GPS；同时附上文案。')}</p>
-        </>}
-        {exportError&&<p role="alert">{t('导出失败：请确认批准、原图格式和版本；单张最多 25 MB，且清晰度足够。')}</p>}
-        {rejecting && <div className="approval-note">
-          <label>{t('不采用原因')}<select value={feedbackCategory} onChange={e=>setFeedbackCategory(e.target.value)}><option value="">{t('请选择原因')}</option>{Object.entries(feedbackLabelsFor()).map(([value,label])=><option key={value} value={value}>{t(label)}</option>)}</select></label>
-          <label>{t('补充说明（可选）')}<textarea value={feedbackNote} maxLength={400} rows={3} onChange={e=>setFeedbackNote(e.target.value)}/></label>
-          <p className="muted">{t('反馈会作为后续制稿的参考，不会自行更改审核规则。')}</p>
-          <div className="decision-secondary">
-            <button className="button danger" disabled={busy||!feedbackCategory||(feedbackCategory==='other'&&!feedbackNote.trim())} onClick={()=>update({...draft,feedback:{category:feedbackCategory,note:feedbackNote}},'trash')}>{t('确认不采用')}</button>
-            <button className="button secondary" disabled={busy} onClick={()=>setRejecting(false)}>{t('取消')}</button>
-          </div>
-        </div>}
-        </>}
-      </section>
-      </article>
-      {!demo&&draft.status==='approved'&&(publishingEnabled||draft.approvalSource==='owner_scheduled_v1')&&<Publishing draft={draft} onChange={onPublication} disabled={dirty} schedule={publishingSchedule} onSettings={onPublishingSettings} />}
-    </>
-  );
-}
 function Settings({ session, notify }) {
   const {t,locale,date}=useI18n();
   const startInput=useRef(null), endInput=useRef(null);
