@@ -318,5 +318,7 @@
   "语言": "Language",
   "跳到主要内容": "Skip to main content",
   "预览发布效果": "Feed preview",
-  "返回明信片编辑": "Back to editor"
+  "返回明信片编辑": "Back to editor",
+  "这篇草稿无法显示。": "This draft cannot be displayed.",
+  "其他草稿不受影响，这篇的内容没有改变。": "Other drafts are not affected, and this one has not been changed."
 }

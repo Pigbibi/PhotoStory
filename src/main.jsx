@@ -3,9 +3,10 @@ import PostcardArt from './postcard-art.jsx';
 import Editor from './Editor.jsx';
 import Welcome from './Welcome.jsx';
 import {DraftStack,QueueFacts} from './DraftStack.jsx';
-import {LANGUAGES} from './i18n-core.mjs';
+import PreferencesMenu from './PreferencesMenu.jsx';
+import ErrorBoundary from './ErrorBoundary.jsx';
 import {I18nProvider,useI18n} from "./i18n.jsx";
-import {ThemeProvider,useTheme} from "./theme.jsx";
+import {ThemeProvider} from "./theme.jsx";
 import React, { lazy, Suspense, useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { reviewDraft } from "../worker/review.mjs";
@@ -61,61 +62,6 @@ async function api(path, method = "GET", body) {
   if (!r.ok)
     throw new Error(errors[data.error] || "操作未完成，请检查设置后重试。");
   return data;
-}
-const THEME_LABELS={system:'跟随系统',light:'浅色',dark:'深色'};
-// One quiet pill for both preferences: the visible summary names the current
-// language and theme, and the popover keeps the same stored choices.
-function PreferencesMenu() {
-  const {theme,setTheme}=useTheme();
-  const {locale,setLocale,t}=useI18n();
-  const [open,setOpen]=useState(false);
-  const box=useRef(null);
-  useEffect(()=>{
-    if(!open) return;
-    const dismiss=event=>{if(!box.current?.contains(event.target))setOpen(false);};
-    const escape=event=>{
-      if(event.key!=='Escape') return;
-      setOpen(false);
-      box.current?.querySelector('.prefs-pill')?.focus();
-    };
-    document.addEventListener('pointerdown',dismiss);
-    document.addEventListener('keydown',escape);
-    return ()=>{document.removeEventListener('pointerdown',dismiss);document.removeEventListener('keydown',escape);};
-  },[open]);
-  return <div className="prefs" ref={box}>
-    <button
-      type="button"
-      className="prefs-pill"
-      aria-haspopup="true"
-      aria-expanded={open}
-      aria-controls={open?"preferences-menu":undefined}
-      onClick={()=>setOpen(value=>!value)}
-    >
-      <span className="prefs-summary">{LANGUAGES[locale]}</span>
-      <span className="prefs-dot" aria-hidden="true">·</span>
-      <span className="prefs-summary prefs-theme-name">{t(THEME_LABELS[theme]||THEME_LABELS.system)}</span>
-    </button>
-    {open && <div className="prefs-menu" id="preferences-menu" role="group" aria-label={t("界面与语言")}>
-      <fieldset className="prefs-group">
-        <legend>{t("语言")}</legend>
-        <div className="prefs-language">
-          {Object.entries(LANGUAGES).map(([code,name])=><label key={code} className="prefs-option">
-            <input type="radio" name="photostory-language" value={code} checked={locale===code} onChange={()=>setLocale(code)} />
-            <span lang={code}>{name}</span>
-          </label>)}
-        </div>
-      </fieldset>
-      <fieldset className="prefs-group">
-        <legend>{t("界面主题")}</legend>
-        <div className="prefs-theme">
-          {Object.entries(THEME_LABELS).map(([value,label])=><label key={value} className="prefs-option">
-            <input type="radio" name="photostory-theme" value={value} checked={theme===value} onChange={()=>setTheme(value)} />
-            <span>{t(label)}</span>
-          </label>)}
-        </div>
-      </fieldset>
-    </div>}
-  </div>;
 }
 function App() {
   const {t,locale,date}=useI18n();
@@ -338,18 +284,25 @@ function App() {
               onSettings={() => setView("settings")}
             />}
             {current ? (
-              <Editor
-                key={current.id + ":" + current.version}
-                draft={current}
-                relatedDrafts={drafts}
-                demo={demo}
-                busy={busy}
-                update={update}
-                onPublication={p=>setDrafts(ds=>ds.map(d=>d.id===current.id?{...d,publication:p}:d))}
-                publishingEnabled={session?.publishingEnabled}
-                publishingSchedule={session?.publishingSchedule}
-                onPublishingSettings={()=>setView('settings')}
-              />
+              <ErrorBoundary key={current.id + ":" + current.version} fallback={
+                <div className="empty" role="alert">
+                  <PostcardArt kind="outage" />
+                  <h2>{t("这篇草稿无法显示。")}</h2>
+                  <p>{t("其他草稿不受影响，这篇的内容没有改变。")}</p>
+                </div>
+              }>
+                <Editor
+                  draft={current}
+                  relatedDrafts={drafts}
+                  demo={demo}
+                  busy={busy}
+                  update={update}
+                  onPublication={p=>setDrafts(ds=>ds.map(d=>d.id===current.id?{...d,publication:p}:d))}
+                  publishingEnabled={session?.publishingEnabled}
+                  publishingSchedule={session?.publishingSchedule}
+                  onPublishingSettings={()=>setView('settings')}
+                />
+              </ErrorBoundary>
             ) : (
               <div className="empty">
                 <PostcardArt kind="empty" />
