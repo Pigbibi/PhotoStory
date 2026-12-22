@@ -12,8 +12,8 @@ export function DraftStack({title,drafts,selectedId,demo,onSelect,onSettings}) {
       {drafts.map(d=>{
         const hasFlag=d.strictReviewEvidence?.screens?.some(s=>Array.isArray(s?.flags)&&s.flags.length>0);
         return <button key={d.id} type="button" className="draft-row" aria-pressed={d.id===selectedId} onClick={()=>onSelect(d.id)}>
-          <img className={hasFlag?"flagged":""} src={demo?"/demo-coast.webp":"/api/photos/"+d.photos[0].id} alt="" />
-          <span>{localizedDraftText(d,'title',locale)}<small>{t("{count} 张",{count:d.photos.length})}</small></span>
+          <img className={hasFlag?"flagged":""} src={demo?"/demo-coast.webp":d.photos?.[0]&&"/api/photos/"+d.photos[0].id} alt="" />
+          <span>{localizedDraftText(d,'title',locale)}<small>{t("{count} 张",{count:d.photos?.length??0})}</small></span>
         </button>;
       })}
     </div>
