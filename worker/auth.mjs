@@ -1,4 +1,5 @@
 import {digest} from './digest.mjs';
+import {brokerSession} from './readonly.mjs';
 
 export const cookieName = "__Host-photostory";
 export const readonlyVerifyCookieName = "__readonly_verify";
@@ -63,7 +64,12 @@ function decodeBase64Url(value) {
   }
 }
 
+const readonlyViewer = { login: "readonly-verify", readonlyVerify: true };
+
 export async function readonlyVerifySession(r, e) {
+  const brokerToken = cookies(r)[readonlyVerifyCookieName];
+  if (brokerToken?.startsWith("ed1."))
+    return (await brokerSession(brokerToken, new URL(r.url).origin)) ? readonlyViewer : null;
   const secret = String(e?.VERIFY_SESSION_SECRET || "").trim();
   const keyBytes = new TextEncoder().encode(secret);
   if (keyBytes.byteLength < 16) return null;
@@ -100,7 +106,7 @@ export async function readonlyVerifySession(r, e) {
   }
   const expectedAud = new URL(r.url).origin.replace(/\/$/, "");
   if (typeof aud !== "string" || aud.replace(/\/$/, "") !== expectedAud) return null;
-  return { login: "readonly-verify", readonlyVerify: true };
+  return readonlyViewer;
 }
 
 export async function session(r, e) {
