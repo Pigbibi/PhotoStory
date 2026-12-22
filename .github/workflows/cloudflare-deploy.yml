@@ -38,11 +38,11 @@ jobs:
   verify:
     needs: deploy
     if: ${{ !inputs.dry_run }}
-    uses: CodeGovernanceLab/CloudDeployKit/.github/workflows/live-readonly-verify.yml@91499edfc6672416d952e2af462f6d00a489f2d3
+    uses: CodeGovernanceLab/CloudDeployKit/.github/workflows/live-readonly-verify.yml@01380c8eed25f0ae0693eb709345d06577caa5c0
     permissions:
       contents: read
     with:
-      kit_ref: 91499edfc6672416d952e2af462f6d00a489f2d3
+      kit_ref: 01380c8eed25f0ae0693eb709345d06577caa5c0
       environment: web-production
       base_url: ${{ vars.PHOTOSTORY_URL }}
       pages_json: '[{"path":"/","selector":"#root"}]'
