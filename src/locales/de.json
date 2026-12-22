@@ -63,7 +63,7 @@
   "裁剪填满": "Zuschneiden und ausfüllen",
   "水平位置": "Horizontale Position",
   "垂直位置": "Vertikale Position",
-  "同一篇使用统一画布。逐张检查裁剪后的主体；留边模式保留完整画面。这里只保存构图参数和预览，正式发布图仍需从 OneDrive 原图生成。": "Erstellt JPEGs aus freigegebenen Originalen auf einer einheitlichen, 1080px breiten Fläche, entfernt GPS-Metadaten und fügt den Beitragstext bei.",
+  "同一篇使用统一画布。逐张检查裁剪后的主体；留边模式保留完整画面。这里只保存构图参数和预览，正式发布图仍需从 OneDrive 原图生成。": "Jeder Beitrag verwendet ein Format. Passe den Zuschnitt für jedes Foto an; „Ganzes Foto“ behält das gesamte Bild.",
   "前移": "Nach vorn",
   "后移": "Nach hinten",
   "移出这篇": "Aus diesem Beitrag entfernen",

@@ -14,6 +14,18 @@ test('all 13 UI catalogs are complete and preserve named placeholders',()=>{
   }
  }
 });
+test('a sentence is not reused as the translation of a different one',()=>{
+ const en=catalog('en');
+ for(const code of Object.keys(LANGUAGES)){
+  const byText=new Map();
+  for(const [key,text] of Object.entries(catalog(code))){
+   if(en[key].length<40)continue;
+   const other=byText.get(text);
+   assert.ok(other===undefined||en[other]===en[key],code+': "'+key+'" repeats the text of "'+other+'"');
+   byText.set(text,key);
+  }
+ }
+});
 test('UI defaults to English, Arabic is RTL, and interpolation is literal',()=>{
  assert.equal(localeOrDefault(undefined),'en');assert.equal(localeOrDefault('invalid'),'en');assert.equal(direction('ar'),'rtl');assert.equal(direction('en'),'ltr');
  assert.equal(translate({en:{count:'{count} photos'}},'ja','count',{count:'$&'}),'$& photos');

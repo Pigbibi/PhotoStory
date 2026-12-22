@@ -63,7 +63,7 @@
   "裁剪填满": "Recadrer pour remplir",
   "水平位置": "Position horizontale",
   "垂直位置": "Position verticale",
-  "同一篇使用统一画布。逐张检查裁剪后的主体；留边模式保留完整画面。这里只保存构图参数和预览，正式发布图仍需从 OneDrive 原图生成。": "Crée des JPEG à partir des originaux validés sur un canevas uniforme de 1080px de large, supprime les métadonnées GPS et inclut la légende.",
+  "同一篇使用统一画布。逐张检查裁剪后的主体；留边模式保留完整画面。这里只保存构图参数和预览，正式发布图仍需从 OneDrive 原图生成。": "Chaque publication utilise un seul format. Ajustez le recadrage de chaque photo ; la photo entière conserve tout le cadre.",
   "前移": "Avancer",
   "后移": "Reculer",
   "移出这篇": "Retirer de cette publication",

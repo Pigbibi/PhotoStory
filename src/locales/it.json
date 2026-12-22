@@ -63,7 +63,7 @@
   "裁剪填满": "Ritaglia per riempire",
   "水平位置": "Posizione orizzontale",
   "垂直位置": "Posizione verticale",
-  "同一篇使用统一画布。逐张检查裁剪后的主体；留边模式保留完整画面。这里只保存构图参数和预览，正式发布图仍需从 OneDrive 原图生成。": "Crea JPEG dagli originali approvati su una tela uniforme larga 1080px, elimina i metadati GPS e include la didascalia.",
+  "同一篇使用统一画布。逐张检查裁剪后的主体；留边模式保留完整画面。这里只保存构图参数和预览，正式发布图仍需从 OneDrive 原图生成。": "Ogni post usa un solo formato. Regola il ritaglio di ogni foto; la foto intera mantiene tutta l’inquadratura.",
   "前移": "Sposta avanti",
   "后移": "Sposta indietro",
   "移出这篇": "Rimuovi da questa storia",
