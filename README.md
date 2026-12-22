@@ -152,9 +152,11 @@ For manual Worker deployment from GitHub Actions, create the `web-production`
 environment and add three environment secrets: `CLOUDFLARE_ACCOUNT_ID`,
 `CLOUDFLARE_API_TOKEN`, and `CLOUDFLARE_WRANGLER_CONFIG`. Use one API token for
 this site, restrict its account resources to the intended Cloudflare account,
-and start with only `Account / Workers Scripts / Edit`. Create it as an Account
-API Token: the weekly `Cloudflare API Token Health Check` verifies it against
-that account, and fails when the token is inactive or expires within 14 days.
+and start with only `Account / Workers Scripts / Edit`.
+
+Create it as an Account API Token. The weekly `Cloudflare API Token Health Check`
+verifies it against that account, and fails when the token is inactive or expires
+within 14 days.
 
 The configuration secret must contain the complete `wrangler.local.jsonc`,
 including `DB`, `MEDIA_BUCKET`, `AUTH_LIMITER`, `ASSETS`, and the six storage and
