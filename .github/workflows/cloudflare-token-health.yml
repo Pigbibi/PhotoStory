@@ -1,0 +1,20 @@
+name: Cloudflare API Token Health Check
+
+on:
+  schedule:
+    - cron: '47 1 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-token:
+    uses: CodeGovernanceLab/CloudDeployKit/.github/workflows/cloudflare-token-health.yml@2f2c6735f2a844cad2550f0ad6a85174b4c0d354
+    with:
+      environment: web-production
+      kit_ref: 2f2c6735f2a844cad2550f0ad6a85174b4c0d354
+      warn_days: 14
+    secrets:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

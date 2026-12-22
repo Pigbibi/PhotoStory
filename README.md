@@ -154,6 +154,10 @@ environment and add three environment secrets: `CLOUDFLARE_ACCOUNT_ID`,
 this site, restrict its account resources to the intended Cloudflare account,
 and start with only `Account / Workers Scripts / Edit`.
 
+Create it as an Account API Token. The weekly `Cloudflare API Token Health Check`
+verifies it against that account, and fails when the token is inactive or expires
+within 14 days.
+
 The configuration secret must contain the complete `wrangler.local.jsonc`,
 including `DB`, `MEDIA_BUCKET`, `AUTH_LIMITER`, `ASSETS`, and the six storage and
 screen-resume variables used by the production deployment. Keep OAuth secrets,

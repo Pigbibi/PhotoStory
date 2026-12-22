@@ -120,7 +120,9 @@ npm run deploy
 其中添加 `CLOUDFLARE_ACCOUNT_ID`、`CLOUDFLARE_API_TOKEN` 和
 `CLOUDFLARE_WRANGLER_CONFIG` 三个 Secrets。每个站点使用独立 API Token，Account
 Resources 只包含目标 Cloudflare 账户，初始权限仅为
-`Account / Workers Scripts / Edit`。
+`Account / Workers Scripts / Edit`。请创建为 Account API Token：每周运行的
+`Cloudflare API Token Health Check` 会在该账户下验证它，token 失效或 14 天内到期时
+检查会失败。
 
 配置 Secret 必须是完整的
 `wrangler.local.jsonc`，包括 `DB`、`MEDIA_BUCKET`、`AUTH_LIMITER`、`ASSETS`，以及
