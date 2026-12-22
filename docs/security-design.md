@@ -33,6 +33,13 @@ PhotoStory accesses personal photo libraries, holds encrypted OAuth tokens, and 
 - Preference signals only guide grouping and strict-review tie-breaking; they can never approve unsafe photos or trigger publication.
 - Publishing refuses to replay ambiguous or incomplete external requests automatically; verify state on Instagram and in private records first.
 
+## Read-only verification
+
+A read-only session of at most five minutes lets an agent check the signed-in pages.
+The server refuses every write and every route that is not listed. Photos become
+placeholders, text keeps only its length, and ids are replaced. New fields stay
+hidden until they are listed in `worker/readonly.mjs`.
+
 ## Deployment checklist
 
 1. Create independent Cloudflare Workers, D1 databases, R2 buckets, OAuth apps, and machine secrets for your own installation.

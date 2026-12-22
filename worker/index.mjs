@@ -15,6 +15,7 @@ import * as health from './health.mjs';
 import {inventoryRequest,inventoryCommit,inventoryStatus} from './inventory-state.mjs';
 import {json,failure,errorResponse} from './http.mjs';
 import {failureCodeSet,failureStageSet} from './vocabulary.mjs';
+import {readonlyResponse} from './readonly.mjs';
 import {resumeScreen, screenWakePattern, taskIdPattern} from './screen-resume.mjs';
 
 const BODY_LIMIT={small:4096,history:128000,automatic:2600000,batch:12*1024*1024};
@@ -321,7 +322,18 @@ async function preferenceStatement(e, key, empty, apply, draft) {
     .bind(key, JSON.stringify(value), draft.id, draft.body);
 }
 
+// The read-only verification role never reaches a response without the mask.
 async function route(r, e) {
+  const path = new URL(r.url).pathname;
+  if (path.startsWith("/api/") && ["GET", "HEAD"].includes(r.method) && auth.cookies(r)[auth.readonlyVerifyCookieName]) {
+    const viewer = await auth.session(r, e);
+    if (viewer?.readonlyVerify)
+      return readonlyResponse(path, () => answer(r, e), () => failure("readonly_verify_forbidden", 403));
+  }
+  return answer(r, e);
+}
+
+async function answer(r, e) {
   const u = new URL(r.url),
     p = u.pathname;
   if (p === "/api/session") {
