@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../worker/index.mjs';
-import {brokerSession, maskReadonly, maskText} from '../worker/readonly.mjs';
+import {BROKER_KEYS, brokerSession, maskReadonly, maskText} from '../worker/readonly.mjs';
 
 const ORIGIN = 'https://app.example', SECRET = 'synthetic-readonly-verify-secret-32b';
 const b64 = (bytes) => Buffer.from(bytes).toString('base64url');
@@ -85,6 +85,11 @@ test('unknown fields and unexpected values are dropped', async () => {
   assert.equal(maskText('Kyoto 京都 2024!'), 'xxxxx 字字 0000!');
 });
 
+test('deployed broker keys are importable Ed25519 keys', async () => {
+  for (const key of Object.values(BROKER_KEYS))
+    assert.equal((await crypto.subtle.importKey('raw', Buffer.from(key, 'base64url'), 'Ed25519', false, ['verify'])).type, 'public');
+});
+
 test('broker sessions need a listed key, this origin and a short lifetime', async () => {
   const pair = await crypto.subtle.generateKey('Ed25519', true, ['sign', 'verify']);
   const keys = {k1: b64(await crypto.subtle.exportKey('raw', pair.publicKey))};
@@ -93,7 +98,7 @@ test('broker sessions need a listed key, this origin and a short lifetime', asyn
     return `ed1.${body}.${b64(await crypto.subtle.sign('Ed25519', signer, Buffer.from(`ed1.${body}`)))}`;
   };
   assert.equal((await brokerSession(await sign(), ORIGIN, keys)).kid, 'k1');
-  assert.equal(await brokerSession(await sign(), ORIGIN), null, 'no key is trusted by default in this test');
+  assert.equal(await brokerSession(await sign(), ORIGIN), null, 'the deployed key did not sign this');
   for (const claims of [{aud: 'https://other.example'}, {kid: 'k2'}, {kid: 'toString'}, {iss: 'cloud-deploy-kit'}, {role: 'owner'}, {exp: now() - 1}, {exp: now() + 400}, {iat: now() + 120}, {iat: '1'}])
     assert.equal(await brokerSession(await sign(claims), ORIGIN, keys), null, JSON.stringify(claims));
   const other = await crypto.subtle.generateKey('Ed25519', true, ['sign', 'verify']);

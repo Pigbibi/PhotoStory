@@ -8,7 +8,7 @@ import {digest} from './digest.mjs';
  */
 
 // Raw Ed25519 public keys of the AgentOps broker by key id. They are not secret.
-export const BROKER_KEYS = {};
+export const BROKER_KEYS = {k1: 'lI0X2ZBagKBPqFRhTLLk5F1yBxRkYXXhFhSMN0_-JZA'};
 const BROKER_TOKEN = /^ed1\.([A-Za-z0-9_-]{1,1024})\.([A-Za-z0-9_-]{86})$/;
 const BROKER_MAX_TTL_SECONDS = 300;
 
