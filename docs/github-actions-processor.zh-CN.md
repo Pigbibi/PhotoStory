@@ -32,4 +32,4 @@ GitHub Actions Secret `PHOTOSTORY_BATCH_TOKEN`。将仓库或组织变量
 
 从旧 VPS 切换到 GitHub Actions 前，先停止本地 timer 并让运行中的批次结束。在受限主机上运行一次 `scripts/cloud_inventory.py seed --directory <state-dir>` 导入一致性快照并用 `status` 核对。
 
-验证通过后设置 `PHOTOSTORY_PROCESSOR_ENABLED=true`。快照加密或隔离存放在私有 `MEDIA_BUCKET`（单份上限 24 MiB），与 D1 进度原子提交，旧快照按七天限额清理。
+验证通过后设置 `PHOTOSTORY_PROCESSOR_ENABLED=true`，启用定时处理。GitHub 的定时可能晚几小时，可以用外部定时器以 `as_schedule=true` 触发；这种运行同样受该变量控制，其他手动运行不受影响。快照加密或隔离存放在私有 `MEDIA_BUCKET`（单份上限 24 MiB），与 D1 进度原子提交，旧快照按七天限额清理。

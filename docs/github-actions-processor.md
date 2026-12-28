@@ -36,6 +36,6 @@ the production schemas. It has no access to the processor's business secrets.
 
 Before moving an existing VPS processor to GitHub Actions, stop the local timer, let in-flight batches finish, and seed R2 once from the private host using `scripts/cloud_inventory.py seed --directory <state-dir>`.
 
-Enable scheduled runs by setting `PHOTOSTORY_PROCESSOR_ENABLED=true`. Snapshots are stored privately in `MEDIA_BUCKET` up to 24 MiB, reconciled atomically with D1, and pruned after seven days when superseded.
+Enable scheduled runs by setting `PHOTOSTORY_PROCESSOR_ENABLED=true`. GitHub may start them hours late. An external timer can dispatch the workflow with `as_schedule=true`; such a run also obeys this variable, other manual runs do not. Snapshots are stored privately in `MEDIA_BUCKET` up to 24 MiB, reconciled atomically with D1, and pruned after seven days when superseded.
 
 See [AI backend setup](ai-setup.md) and [security design](security-design.md) for deployment checks.
