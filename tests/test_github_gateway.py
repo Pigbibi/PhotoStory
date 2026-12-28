@@ -239,6 +239,15 @@ class GatewayTests(unittest.TestCase):
         self.assertEqual([call.args[1]['action'] for call in worker.call_args_list], ['candidate', 'upload'])
         self.http.assert_called_once()
 
+    def test_timer_runs_obey_the_processor_switch(self):
+        workflow = (Path(__file__).parents[1] / '.github/workflows/processor.yml').read_text()
+        job = workflow.split('\n  process:\n')[1].split('\n  gateway_qualification:\n')[0]
+        self.assertIn(
+            "((github.event_name == 'workflow_dispatch' && inputs.as_schedule != true)"
+            " || vars.PHOTOSTORY_PROCESSOR_ENABLED == 'true')",
+            job,
+        )
+
     def test_qualification_job_is_isolated_from_business_data(self):
         workflow = (Path(__file__).parents[1] / '.github/workflows/processor.yml').read_text()
         job = workflow.split('\n  gateway_qualification:\n')[1]
