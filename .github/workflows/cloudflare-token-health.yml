@@ -10,10 +10,10 @@ permissions:
 
 jobs:
   verify-token:
-    uses: CodeGovernanceLab/CloudDeployKit/.github/workflows/cloudflare-token-health.yml@2f2c6735f2a844cad2550f0ad6a85174b4c0d354
+    uses: CodeGovernanceLab/CloudDeployKit/.github/workflows/cloudflare-token-health.yml@b9373526cac1d8009cd1d218f9e82b274f7de12c
     with:
       environment: web-production
-      kit_ref: 2f2c6735f2a844cad2550f0ad6a85174b4c0d354
+      kit_ref: b9373526cac1d8009cd1d218f9e82b274f7de12c
       warn_days: 14
     secrets:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

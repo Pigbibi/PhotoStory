@@ -13,11 +13,11 @@ permissions: {}
 
 jobs:
   verify:
-    uses: CodeGovernanceLab/CloudDeployKit/.github/workflows/live-readonly-verify.yml@01380c8eed25f0ae0693eb709345d06577caa5c0
+    uses: CodeGovernanceLab/CloudDeployKit/.github/workflows/live-readonly-verify.yml@b9373526cac1d8009cd1d218f9e82b274f7de12c
     permissions:
       contents: read
     with:
-      kit_ref: 01380c8eed25f0ae0693eb709345d06577caa5c0
+      kit_ref: b9373526cac1d8009cd1d218f9e82b274f7de12c
       environment: web-production
       base_url: ${{ vars.PHOTOSTORY_URL }}
       pages_json: '[{"path":"/","selector":"#root"}]'
