@@ -1,4 +1,5 @@
 {
+  "weekly_cleanup": true,
   "ops_dispatch": [
     "live-readonly-verify.yml"
   ]
